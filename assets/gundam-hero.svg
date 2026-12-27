@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="390" viewBox="0 0 1120 390" role="img" aria-labelledby="title desc">
+  <title id="title">Arya Bagus Permono // RX-PROFILE</title>
+  <desc id="desc">Gundam-inspired pilot profile, internship availability, and technology stack marquee.</desc>
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#1E293B" stroke-width="1" opacity=".52"/></pattern>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2563EB" stop-opacity=".2"/><stop offset="1" stop-color="#070B14" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1120" height="390" rx="18" fill="#070B14"/>
+  <rect width="1120" height="390" rx="18" fill="url(#grid)"/>
+  <rect width="1120" height="390" rx="18" fill="url(#wash)"/>
+  <path d="M0 0H1120V8H0z" fill="#2563EB"/><path d="M0 8H286V12H0z" fill="#EF4444"/><path d="M286 8H382V12H286z" fill="#FACC15"/>
+  <path d="M30 40V308M30 40H52M30 308H52" fill="none" stroke="#FACC15" stroke-width="3"/>
+  <text x="66" y="53" fill="#FACC15" font-family="monospace" font-size="13" letter-spacing="3">PILOT FILE // PENS · SURABAYA</text>
+  <text x="60" y="132" fill="none" stroke="#F4F6F8" stroke-width="1.3" font-family="Arial,sans-serif" font-weight="900" font-size="68" letter-spacing="-2">ARYA BAGUS PERMONO</text>
+  <text x="64" y="164" fill="#94A3B8" font-family="monospace" font-size="14" letter-spacing="2">@arguspermono · D4 TEKNOLOGI REKAYASA MULTIMEDIA · YEAR 3</text>
+  <text x="64" y="202" fill="#F4F6F8" font-family="Arial,sans-serif" font-size="17">Former Chairman &amp; Webmaster · ENT PENS · 2024—2026</text>
+  <rect x="64" y="224" width="570" height="42" rx="4" fill="#0F172A" stroke="#2563EB"/>
+  <rect x="64" y="224" width="5" height="42" fill="#EF4444"/>
+  <text x="82" y="242" fill="#FACC15" font-family="monospace" font-size="11" letter-spacing="1.5">NEXT QUEST // OPEN FOR A 6-MONTH INTERNSHIP</text>
+  <text x="82" y="257" fill="#F4F6F8" font-family="monospace" font-size="12">JAN—JUN 2027 · BACKEND / FULL-STACK · UNITY · AI/CV · IOT/AR</text>
+  <g transform="translate(824 72)" fill="none" stroke="#2563EB" stroke-width="2" opacity=".88">
+    <path d="M87 0L144 53 122 83 160 133 120 154 107 208 74 187 41 210 35 161 0 137 29 99 10 61 53 48z"/>
+    <path d="M54 48L29 5 70 31 87 0 101 35 144 9 120 54M30 99L76 84 122 98M41 161L76 138 107 161M76 84V138"/>
+    <path d="M53 48L43 79 61 91 101 91 119 75 101 45z" fill="#0F172A"/>
+    <path d="M70 31L87 0 101 35" stroke="#FACC15" stroke-width="5"/>
+    <path d="M29 99L0 137 35 161M122 98L160 133 107 161" stroke="#EF4444" stroke-width="4"/>
+  </g>
+  <text x="930" y="312" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="10" letter-spacing="2">MOBILE SUIT // MULTIMEDIA SYSTEMS</text>
+  <rect x="0" y="326" width="1120" height="64" fill="#0F172A"/>
+  <text x="34" y="351" fill="#FACC15" font-family="monospace" font-size="11" letter-spacing="2">STACK // LIVE SYSTEMS</text>
+  <text x="258" y="354" fill="#F4F6F8" font-family="monospace" font-size="15" letter-spacing="2">PHP  /  LARAVEL  /  PYTHON  /  FASTAPI  /  REACT  /  VUE  /  UNITY  /  C#  /  OPENCV  /  ARDUINO  /  ESP32</text>
+  <text x="34" y="375" fill="#64748B" font-family="monospace" font-size="10" letter-spacing="2">SYSTEMS ENGINEERING · BACKEND · AI / CV · GAME DEV · IOT / AR</text>
+  <text x="1082" y="375" text-anchor="end" fill="#EF4444" font-family="monospace" font-size="10" letter-spacing="1">RX-78 // READY</text>
+</svg>
