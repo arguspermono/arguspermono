@@ -11,15 +11,29 @@ const svgPaths = [
 ];
 const html = fs.readFileSync(htmlPath, "utf8");
 const data = JSON.stringify(JSON.parse(fs.readFileSync(dataPath, "utf8"))).replace(/</g, "\\u003c");
+
+const moduleSources = [
+  {
+    url: "https://unpkg.com/three@0.169.0/build/three.module.js",
+    localPath: path.resolve("node_modules/three/build/three.module.js"),
+  },
+  {
+    url: "https://unpkg.com/three@0.169.0/examples/jsm/controls/OrbitControls.js",
+    localPath: path.resolve("node_modules/three/examples/jsm/controls/OrbitControls.js"),
+  },
+];
+
 const threeModules = new Map();
-for (const url of [
-  "https://unpkg.com/three@0.169.0/build/three.module.js",
-  "https://unpkg.com/three@0.169.0/examples/jsm/controls/OrbitControls.js",
-]) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Could not download Three.js module ${url}: HTTP ${response.status}`);
-  threeModules.set(url, await response.text());
+for (const { url, localPath } of moduleSources) {
+  if (fs.existsSync(localPath)) {
+    threeModules.set(url, fs.readFileSync(localPath, "utf8"));
+  } else {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Could not download Three.js module ${url}: HTTP ${response.status}`);
+    threeModules.set(url, await response.text());
+  }
 }
+
 const moduleScript = '<script type="module">';
 if (!html.includes(moduleScript)) throw new Error(`Could not find the module script in ${htmlPath}`);
 const pageHtml = html.replace(moduleScript, `<script>window.__GUNDAM_DATA__=${data};</script>\n  ${moduleScript}`);
@@ -31,7 +45,7 @@ async function checkSvgLayout(svgPath) {
     await page.setContent(fs.readFileSync(svgPath, "utf8"), { waitUntil: "load" });
     const report = await page.evaluate(() => {
       const svg = document.querySelector("svg");
-      if (!svg) return { errors: ["SVG root is missing"], textCount: 0 };
+      if (!svg) return { errors: ["SVG root is missing"], textCount: 0, slashHits: 0 };
 
       const [, , width, height] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
       const errors = [];
@@ -48,12 +62,17 @@ async function checkSvgLayout(svgPath) {
         };
       });
 
+      let slashHits = 0;
       for (const box of boxes) {
         if (box.left < 31.5 || box.right > width - 31.5) {
-          errors.push(`text outside 32px horizontal safe margin: "${box.text}"`);
+          errors.push(`text outside 32px horizontal safe margin: "${box.text}" (x=${box.left.toFixed(1)}..${box.right.toFixed(1)})`);
         }
         if (box.top < 0 || box.bottom > height) {
           errors.push(`text outside viewBox vertically: "${box.text}"`);
+        }
+        if (box.text.includes("//")) {
+          slashHits += 1;
+          errors.push(`anti-slop violation (// in SVG label): "${box.text}"`);
         }
       }
 
@@ -72,8 +91,8 @@ async function checkSvgLayout(svgPath) {
         const [left, top, boxWidth, boxHeight] = metric.dataset.metricBox.split(",").map(Number);
         for (const node of metric.querySelectorAll("text")) {
           const box = node.getBBox();
-          if (box.x < left + 8 || box.x + box.width > left + boxWidth - 8
-            || box.y < top + 8 || box.y + box.height > top + boxHeight - 8) {
+          if (box.x < left + 6 || box.x + box.width > left + boxWidth - 6
+            || box.y < top + 6 || box.y + box.height > top + boxHeight - 6) {
             errors.push(`text escapes its KPI card: "${node.textContent.trim()}"`);
           }
         }
@@ -81,7 +100,7 @@ async function checkSvgLayout(svgPath) {
 
       const copyClip = svg.querySelector("#copy-bounds rect");
       const emblemClip = svg.querySelector("#emblem-bounds rect");
-      const stackClip = svg.querySelector("#stack-bounds rect");
+      const tickerClip = svg.querySelector("#ticker-bounds rect");
       if (copyClip && emblemClip) {
         const copy = copyClip.getBBox();
         const emblem = emblemClip.getBBox();
@@ -89,26 +108,32 @@ async function checkSvgLayout(svgPath) {
         for (const node of svg.querySelectorAll("#copy-column text")) {
           const box = node.getBBox();
           if (box.x < copy.x || box.x + box.width > copy.x + copy.width) {
-            errors.push(`hero copy escapes its column: "${node.textContent.trim()}"`);
+            errors.push(`hero copy escapes its column: "${node.textContent.trim()}" (right=${(box.x + box.width).toFixed(1)}, limit=${(copy.x + copy.width).toFixed(1)})`);
           }
         }
       }
-      if (stackClip) {
-        const stack = stackClip.getBBox();
+      if (tickerClip) {
+        const ticker = tickerClip.getBBox();
         for (const node of svg.querySelectorAll("#emblem-column text")) {
           const box = node.getBBox();
-          if (box.y + box.height >= stack.y) {
-            errors.push(`emblem label overlaps the stack strip: "${node.textContent.trim()}"`);
+          if (box.y + box.height >= ticker.y) {
+            errors.push(`emblem label overlaps the ticker strip: "${node.textContent.trim()}"`);
+          }
+        }
+        for (const node of svg.querySelectorAll("#ticker-strip text")) {
+          const box = node.getBBox();
+          if (box.x < ticker.x || box.x + box.width > ticker.x + ticker.width) {
+            errors.push(`ticker text clipped horizontally: "${node.textContent.trim()}"`);
           }
         }
       }
-      return { errors, textCount: boxes.length };
+      return { errors, textCount: boxes.length, slashHits };
     });
 
     if (report.errors.length) {
       throw new Error(`${path.basename(svgPath)} layout check failed:\n${report.errors.join("\n")}`);
     }
-    console.log(`${path.basename(svgPath)} layout check passed: ${report.textCount} text bounds, no clipping or overlap.`);
+    console.log(`${path.basename(svgPath)} layout check passed: ${report.textCount} text bounds, 0 overlaps, 0 clipping, 0 '//' labels.`);
   } finally {
     await page.close();
   }

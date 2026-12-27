@@ -5,14 +5,24 @@ const username = process.env.GH_USER || "arguspermono";
 const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
 const generatedAt = new Date();
 const year = generatedAt.getUTCFullYear();
-const colors = ["#F4F6F8", "#2563EB", "#FACC15", "#EF4444"];
-const builds = [
-  { name: "AURA-AGENT", detail: "MULTIMODAL CLAIM VERIFICATION", status: "CLOUD RUN / VERTEX AI" },
-  { name: "WARNET", detail: "CIVIC TICKETING / RECEIPT OCR", status: "STACK 2026 SEMIFINALIST" },
-  { name: "MBG ARCADE", detail: "UNITY + ARDUINO CONTROLLER", status: "SERIAL / COM LINK" },
-  { name: "PARKCORE", detail: "SMART-PARKING SIMULATOR", status: "IOT / 3D DIGITAL TWIN" },
-  { name: "MEDIAPENS + ENT CREWS", detail: "CAMPUS MEDIA / WEBAR", status: "PCFEST 2026 · 3RD PLACE" },
-];
+
+const PALETTE = {
+  white: "#F4F6F8",
+  blue: "#2563EB",
+  red: "#EF4444",
+  yellow: "#FACC15",
+  bg: "#070B14",
+  panel: "#0F172A",
+  track: "#1E293B",
+  border: "#263449",
+  muted: "#64748B",
+  label: "#94A3B8",
+  meta: "#CBD5E1",
+};
+
+const FONT_STACK = "'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace";
+const ACCENT_CYCLE = [PALETTE.blue, PALETTE.yellow, PALETTE.white, PALETTE.red];
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const headers = {
   Accept: "application/vnd.github+json",
@@ -61,47 +71,91 @@ function monthTotals(days) {
 }
 
 function buildHero(user) {
-  const displayName = escapeXml("Arya Bagus Permono");
   const handle = escapeXml(user.login);
+  const tickerText = "PYTHON  ✦  FASTAPI  ✦  UNITY  ✦  C#  ✦  REACT  ✦  VUE  ✦  FLUTTER  ✦  OPENCV  ✦  ESP32";
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="432" viewBox="0 0 1120 432" overflow="hidden" role="img" aria-labelledby="title desc">
-  <title id="title">${displayName} // RX-PROFILE</title>
-  <desc id="desc">Pilot profile, internship availability, technical disciplines, and a Gundam-inspired mobile suit emblem.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Arya Bagus Permono Profile</title>
+  <desc id="desc">Editorial pilot dossier for Arya Bagus Permono with Surabaya availability, Gundam RX 78 emblem, and discipline strip.</desc>
   <defs>
-    <clipPath id="copy-bounds"><rect x="32" y="28" width="684" height="286"/></clipPath>
-    <clipPath id="emblem-bounds"><rect x="760" y="28" width="328" height="300"/></clipPath>
-    <clipPath id="stack-bounds"><rect x="32" y="326" width="1056" height="92"/></clipPath>
+    <clipPath id="header-bounds"><rect x="32" y="18" width="1056" height="38"/></clipPath>
+    <clipPath id="copy-bounds"><rect x="32" y="64" width="688" height="278"/></clipPath>
+    <clipPath id="emblem-bounds"><rect x="756" y="64" width="332" height="278"/></clipPath>
+    <clipPath id="ticker-bounds"><rect x="32" y="352" width="1056" height="68"/></clipPath>
+    <pattern id="emblem-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#1E293B" stroke-width="0.75"/>
+    </pattern>
   </defs>
-  <rect x="16" y="16" width="1088" height="400" rx="10" fill="#070B14" stroke="#263449"/>
-  <path d="M16 16H1104V20H16z" fill="#2563EB"/>
-  <path d="M744 36V312" stroke="#263449"/>
-  <g id="copy-column" clip-path="url(#copy-bounds)" overflow="hidden" font-family="monospace">
-    <text x="52" y="52" fill="#FACC15" font-size="11" letter-spacing="2">PILOT RECORD / PENS · SURABAYA</text>
-    <text x="52" y="128" fill="none" stroke="#F4F6F8" stroke-width="1.1" font-family="Arial,sans-serif" font-weight="700" font-size="56" textLength="620" lengthAdjust="spacingAndGlyphs">${displayName.toUpperCase()}</text>
-    <text x="54" y="158" fill="#CBD5E1" font-size="11">@${handle} · D4 TEKNOLOGI REKAYASA MULTIMEDIA · YEAR 3</text>
-    <text x="54" y="180" fill="#94A3B8" font-size="10">PENS, SURABAYA · FORMER CHAIRMAN &amp; WEBMASTER, ENT PENS · 2024–2026</text>
-    <path d="M54 196H704" stroke="#263449"/>
-    <text x="54" y="223" fill="#FACC15" font-size="11" letter-spacing="1">OPEN FOR A 6-MONTH INTERNSHIP</text>
-    <text x="54" y="248" fill="#F4F6F8" font-family="Arial,sans-serif" font-size="17" font-weight="700">JAN–JUN 2027</text>
-    <text x="54" y="271" fill="#CBD5E1" font-size="10">BACKEND / FULL-STACK · UNITY GAME DEV · AI/CV · IOT/AR</text>
+
+  <rect x="16" y="16" width="1088" height="408" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+  <path d="M26 16H1094V20H26z" fill="${PALETTE.blue}"/>
+
+  <g id="header-bar" clip-path="url(#header-bounds)" font-family="${FONT_STACK}">
+    <text x="52" y="43" fill="${PALETTE.meta}" font-size="10.5" letter-spacing="1.2">@${handle.toUpperCase()}</text>
+    <text x="560" y="43" text-anchor="middle" fill="${PALETTE.label}" font-size="10.5" letter-spacing="1.4">(PILOT DOSSIER)</text>
+    <text x="1068" y="43" text-anchor="end" fill="${PALETTE.meta}" font-size="10.5" letter-spacing="1.2">BASED IN SURABAYA</text>
+    <path d="M36 58H1084" stroke="${PALETTE.border}"/>
   </g>
-  <g id="emblem-column" clip-path="url(#emblem-bounds)" overflow="hidden">
-    <rect x="784" y="48" width="280" height="254" rx="4" fill="#0F172A" stroke="#263449"/>
-    <g id="mecha" transform="translate(844 67) scale(1.05)" fill="none" stroke="#2563EB" stroke-width="2">
-      <path d="M87 0L144 53 122 83 160 133 120 154 107 208 74 187 41 210 35 161 0 137 29 99 10 61 53 48z"/>
-      <path d="M54 48L29 5 70 31 87 0 101 35 144 9 120 54M30 99L76 84 122 98M41 161L76 138 107 161M76 84V138"/>
-      <path d="M53 48L43 79 61 91 101 91 119 75 101 45z" fill="#070B14"/>
-      <path d="M70 31L87 0 101 35" stroke="#FACC15" stroke-width="5"/>
-      <path d="M29 99L0 137 35 161M122 98L160 133 107 161" stroke="#EF4444" stroke-width="4"/>
+
+  <path d="M740 72V334" stroke="${PALETTE.border}"/>
+
+  <g id="copy-column" clip-path="url(#copy-bounds)" font-family="${FONT_STACK}">
+    <rect x="52" y="88" width="12" height="12" rx="1.5" fill="${PALETTE.yellow}"/>
+    <text x="74" y="99" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="2">HI, I&apos;M</text>
+
+    <text x="52" y="162" fill="${PALETTE.white}" font-size="56" font-weight="800" letter-spacing="1">ARYA BAGUS</text>
+    <rect x="384" y="148" width="13" height="13" rx="1.5" fill="${PALETTE.yellow}"/>
+
+    <text x="52" y="200" fill="${PALETTE.blue}" font-size="22" font-weight="700" letter-spacing="1.5">MULTIMEDIA</text>
+    <text x="52" y="228" fill="${PALETTE.blue}" font-size="22" font-weight="700" letter-spacing="1.5">ENGINEER</text>
+
+    <text x="52" y="264" fill="${PALETTE.meta}" font-size="11">D4 Teknologi Rekayasa Multimedia, Year 3 at PENS Surabaya</text>
+    <text x="52" y="284" fill="${PALETTE.label}" font-size="10.5">Former Chairman and Webmaster, ENT PENS (2024 to 2026)</text>
+
+    <path d="M52 300H694" stroke="${PALETTE.border}"/>
+    <rect x="52" y="313" width="7" height="7" fill="${PALETTE.red}"/>
+    <text x="67" y="321" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="0.8">INTERNSHIP JAN TO JUN 2027</text>
+    <text x="694" y="321" text-anchor="end" fill="${PALETTE.meta}" font-size="10">Backend · Full Stack · Unity · AI and IoT</text>
+  </g>
+
+  <g id="emblem-column" clip-path="url(#emblem-bounds)" font-family="${FONT_STACK}">
+    <rect x="772" y="76" width="300" height="232" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    <rect x="773" y="77" width="298" height="230" rx="5" fill="url(#emblem-grid)" opacity="0.65"/>
+    <path d="M772 90V76H786M1058 76H1072V90M772 294V308H786M1058 308H1072V294" fill="none" stroke="${PALETTE.yellow}" stroke-width="1.5"/>
+
+    <g id="mecha" transform="translate(842 96)" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Neck / collar frame -->
+      <path d="M52 178L36 196H124L108 178Z" fill="${PALETTE.blue}" fill-opacity="0.28" stroke="${PALETTE.blue}" stroke-width="1.8"/>
+      <!-- Side cheek armor & vulcan vents -->
+      <path d="M36 96L26 122L38 156L54 176H106L122 156L134 122L124 96" fill="#0B1324" stroke="${PALETTE.blue}" stroke-width="1.8"/>
+      <!-- Helmet outer crown (Armor White) -->
+      <path d="M40 94L44 58L66 42H94L116 58L120 94L112 108H48Z" fill="${PALETTE.bg}" stroke="${PALETTE.white}" stroke-width="2"/>
+      <!-- Center forehead crest ridge -->
+      <path d="M72 34H88L92 86H68Z" fill="${PALETTE.panel}" stroke="${PALETTE.white}" stroke-width="1.6"/>
+      <!-- Forehead main camera -->
+      <rect x="75" y="42" width="10" height="14" rx="1.5" fill="${PALETTE.blue}"/>
+      <!-- Visor recess & glowing dual eyes -->
+      <path d="M46 106H114L108 124H52Z" fill="${PALETTE.bg}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
+      <path d="M56 114L72 118M104 114L88 118" stroke="${PALETTE.yellow}" stroke-width="3.2"/>
+      <!-- Faceplate & breathing vents -->
+      <path d="M54 124H106L98 164H62Z" fill="${PALETTE.white}" fill-opacity="0.1" stroke="${PALETTE.white}" stroke-width="1.8"/>
+      <path d="M68 140H92M70 150H90" stroke="${PALETTE.blue}" stroke-width="1.6"/>
+      <!-- Chin guard (Signal Red) -->
+      <path d="M70 162H90L87 178H73Z" fill="${PALETTE.red}" stroke="${PALETTE.red}" stroke-width="1.4"/>
+      <!-- Iconic V-Fin crest (V-Fin Yellow) -->
+      <path d="M80 86L10 38L16 32L80 72L144 32L150 38L80 86Z" fill="${PALETTE.yellow}" stroke="${PALETTE.yellow}" stroke-width="1.5"/>
+      <!-- Center red forehead jewel -->
+      <path d="M80 62L90 80L80 94L70 80Z" fill="${PALETTE.red}" stroke="${PALETTE.white}" stroke-width="1.2"/>
+      <!-- Side ear antenna accents -->
+      <path d="M26 118H36M124 118H134" stroke="${PALETTE.blue}" stroke-width="2.4"/>
     </g>
-    <text x="924" y="320" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="9" letter-spacing="1.5">RX-78 / MULTIMEDIA SYSTEMS</text>
+
+    <text x="922" y="328" text-anchor="middle" fill="${PALETTE.label}" font-size="9.5" letter-spacing="1.4">RX 78 SYSTEMS EMBLEM</text>
   </g>
-  <rect x="16" y="326" width="1088" height="90" fill="#0F172A"/>
-  <g id="stack-column" clip-path="url(#stack-bounds)" overflow="hidden" font-family="monospace">
-    <text x="52" y="350" fill="#FACC15" font-size="10" letter-spacing="1.5">STACK / SYSTEMS</text>
-    <text x="52" y="372" fill="#F4F6F8" font-size="9.5">WEB  PHP · Laravel · Python · FastAPI · React · Vue · Tailwind · Flutter</text>
-    <text x="52" y="392" fill="#CBD5E1" font-size="9.5">DATA / AI  MySQL · PostgreSQL / Supabase · OpenCV · TensorFlow · PyTorch</text>
-    <text x="52" y="410" fill="#CBD5E1" font-size="9.5">3D / IOT  Unity · C# · Blender · Arduino · ESP32</text>
+
+  <path d="M16 352H1104V414A10 10 0 0 1 1094 424H26A10 10 0 0 1 16 414Z" fill="${PALETTE.yellow}"/>
+  <g id="ticker-strip" clip-path="url(#ticker-bounds)" font-family="${FONT_STACK}">
+    <text x="560" y="393" text-anchor="middle" fill="${PALETTE.bg}" font-size="14.5" font-weight="800" letter-spacing="1.6">${tickerText}</text>
   </g>
 </svg>
 `;
@@ -112,62 +166,74 @@ function buildStats({ user, repos, stars, pullRequests, commits, streak, days, d
   for (const repo of repos) {
     if (repo.language) languages.set(repo.language, (languages.get(repo.language) || 0) + 1);
   }
-  const rankedLanguages = [...languages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const rankedLanguages = [...languages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const totalTaggedRepos = Math.max(1, [...languages.values()].reduce((sum, count) => sum + count, 0));
   const maxLanguageCount = Math.max(1, ...rankedLanguages.map(([, count]) => count));
+
   const languageRows = rankedLanguages.length
     ? rankedLanguages.map(([language, count], index) => {
-      const y = 140 + index * 20;
-      const barWidth = Math.round((count / maxLanguageCount) * 190);
-      return `<text x="560" y="${y}" fill="#E2E8F0" font-size="10">${escapeXml(language.slice(0, 16))}</text>
-      <rect x="728" y="${y - 8}" width="190" height="7" rx="2" fill="#1E293B"/>
-      <rect x="728" y="${y - 8}" width="${barWidth}" height="7" rx="2" fill="${colors[index % colors.length]}"/>
-      <text x="932" y="${y}" fill="#94A3B8" font-size="9">${count} REPO${count === 1 ? "" : "S"}</text>`;
+      const y = 132 + index * 24;
+      const barWidth = Math.max(6, Math.round((count / maxLanguageCount) * 230));
+      const share = Math.round((count / totalTaggedRepos) * 100);
+      return `<text x="560" y="${y}" fill="${PALETTE.white}" font-size="10.5">${escapeXml(language.slice(0, 14))}</text>
+      <rect x="698" y="${y - 8}" width="230" height="8" rx="2" fill="${PALETTE.track}"/>
+      <rect x="698" y="${y - 8}" width="${barWidth}" height="8" rx="2" fill="${ACCENT_CYCLE[index % ACCENT_CYCLE.length]}"/>
+      <text x="1068" y="${y}" text-anchor="end" fill="${PALETTE.label}" font-size="9.5">${count} repo${count === 1 ? "" : "s"} (${share}%)</text>`;
     }).join("\n")
-    : `<text x="560" y="140" fill="#94A3B8" font-size="10">NO PUBLIC LANGUAGE DATA</text>`;
+    : `<text x="560" y="132" fill="${PALETTE.label}" font-size="10">No public language metadata</text>`;
+
+  const monthly = monthTotals(days);
+  const maxMonth = Math.max(1, ...monthly);
+  const hasCalendarActivity = monthly.some((count) => count > 0);
+  const monthBars = monthly.map((count, index) => {
+    const slotWidth = 42;
+    const barWidth = 24;
+    const x = 564 + index * slotWidth;
+    const chartBottom = 352;
+    const barHeight = count === 0 ? 4 : Math.max(8, Math.round((count / maxMonth) * 58));
+    const fill = count === 0 ? PALETTE.track : (count >= maxMonth * 0.7 ? PALETTE.red : count >= maxMonth * 0.4 ? PALETTE.yellow : PALETTE.blue);
+    return `<rect x="${x}" y="${chartBottom - barHeight}" width="${barWidth}" height="${barHeight}" rx="2" fill="${fill}"/>
+    <text x="${x + barWidth / 2}" y="${chartBottom + 16}" text-anchor="middle" fill="${PALETTE.muted}" font-size="8.5">${MONTH_LABELS[index]}</text>`;
+  }).join("\n");
+
+  const isCalendar = dataSource === "github-contribution-calendar";
+  const fourthCard = stars > 0
+    ? { label: "STARS", value: stars, note: "Across public repos", color: PALETTE.red }
+    : { label: "LANGUAGES", value: languages.size, note: "Primary repo stacks", color: PALETTE.yellow };
 
   const metrics = [
+    { label: "REPOSITORIES", value: repos.length, note: "Owned public repos", color: PALETTE.white },
+    { label: "PULL REQUESTS", value: pullRequests, note: "Authored via GitHub", color: PALETTE.blue },
     {
-      label: dataSource === "github-contribution-calendar" ? `${year} COMMITS` : "RECENT PUSH COMMITS",
+      label: isCalendar ? `${year} COMMITS` : "RECENT COMMITS",
       value: commits,
-      note: dataSource === "github-contribution-calendar" ? "CONTRIBUTION CALENDAR · YTD" : "PUBLIC PUSH EVENTS · RECENT",
-      color: "#F4F6F8",
+      note: isCalendar ? "Contribution calendar" : (commits > 0 ? "Public push events" : "GraphQL token needed"),
+      color: commits > 0 ? PALETTE.white : PALETTE.label,
     },
-    { label: "PULL REQUESTS", value: pullRequests, note: "AUTHORED · GITHUB SEARCH", color: "#2563EB" },
-    { label: "PUBLIC REPOSITORIES", value: repos.length, note: "OWNED · NON-FORK", color: "#F4F6F8" },
-    {
-      label: "PUBLIC REPO STARS",
-      value: stars,
-      note: stars === 0 ? "NO PUBLIC STARS YET" : "SUM ACROSS OWNED REPOS",
-      color: "#EF4444",
-    },
+    fourthCard,
   ];
+
   const metricClipPaths = [];
   const metricCards = metrics.map((metric, index) => {
     const x = 48 + (index % 2) * 234;
-    const y = 90 + Math.floor(index / 2) * 166;
+    const y = 88 + Math.floor(index / 2) * 146;
     const clipId = `metric-clip-${index}`;
-    metricClipPaths.push(`<clipPath id="${clipId}"><rect x="${x + 8}" y="${y + 8}" width="204" height="138"/></clipPath>`);
-    return `<g data-metric-box="${x},${y},220,154" clip-path="url(#${clipId})">
-      <rect x="${x}" y="${y}" width="220" height="154" rx="4" fill="#0F172A" stroke="#263449"/>
-      <rect x="${x}" y="${y}" width="3" height="154" fill="${metric.color}"/>
-      <text x="${x + 16}" y="${y + 29}" fill="#94A3B8" font-size="9" letter-spacing=".7">${escapeXml(metric.label)}</text>
-      <text x="${x + 16}" y="${y + 82}" fill="${metric.color}" font-size="31" font-weight="700">${escapeXml(metric.value)}</text>
-      <text x="${x + 16}" y="${y + 129}" fill="#94A3B8" font-size="8.5">${escapeXml(metric.note)}</text>
+    metricClipPaths.push(`<clipPath id="${clipId}"><rect x="${x + 6}" y="${y + 6}" width="208" height="122"/></clipPath>`);
+    return `<g data-metric-box="${x},${y},220,134" clip-path="url(#${clipId})">
+      <rect x="${x}" y="${y}" width="220" height="134" rx="5" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+      <rect x="${x}" y="${y}" width="3" height="134" rx="1" fill="${metric.color}"/>
+      <text x="${x + 18}" y="${y + 29}" fill="${PALETTE.label}" font-size="9.5" letter-spacing="0.8">${escapeXml(metric.label)}</text>
+      <text x="${x + 18}" y="${y + 76}" fill="${metric.color}" font-size="34" font-weight="700">${escapeXml(metric.value)}</text>
+      <text x="${x + 18}" y="${y + 112}" fill="${PALETTE.muted}" font-size="9">${escapeXml(metric.note)}</text>
     </g>`;
   }).join("\n");
-  const buildRows = builds.map((build, index) => {
-    const y = 270 + index * 29;
-    const accent = colors[index % colors.length];
-    return `<g>
-      <text x="560" y="${y}" fill="${accent}" font-size="9" font-weight="700">${escapeXml(build.name)}</text>
-      <text x="680" y="${y}" fill="#94A3B8" font-size="9">${escapeXml(build.detail)}</text>
-      <text x="1068" y="${y}" text-anchor="end" fill="${accent}" font-size="8">${escapeXml(build.status)}</text>
-      <path d="M560 ${y + 10}H1068" stroke="#1E293B"/>
-    </g>`;
-  }).join("\n");
-  const scope = dataSource === "github-contribution-calendar"
-    ? `${year} CONTRIBUTIONS · YTD${streak > 1 ? ` · ${streak}-DAY STREAK` : ""}`
-    : `PUBLIC PUSH EVENTS · RECENT WINDOW${streak > 1 ? ` · ${streak}-DAY STREAK` : ""}`;
+
+  const scopeParts = [
+    isCalendar ? `${year} Contribution Calendar` : "Public Repository Snapshot",
+    ...(streak > 1 ? [`${streak} day streak`] : []),
+  ];
+  const scope = scopeParts.join(" · ");
+
   const data = {
     username: user.login,
     year,
@@ -178,41 +244,52 @@ function buildStats({ user, repos, stars, pullRequests, commits, streak, days, d
     streak,
     publicRepos: repos.length,
     stars,
+    languageCount: languages.size,
     contributionDays: days,
-    monthlyContributions: monthTotals(days),
+    monthlyContributions: monthly,
     generatedAt: generatedAt.toISOString(),
   };
+
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="496" viewBox="0 0 1120 496" overflow="hidden" role="img" aria-labelledby="title desc">
-  <title id="title">Gundam profile telemetry for ${escapeXml(user.login)}</title>
-  <desc id="desc">Four GitHub KPIs, CH-01 language allocation, and five featured build milestones.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="444" viewBox="0 0 1120 444" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Telemetry for ${escapeXml(user.login)}</title>
+  <desc id="desc">Repository KPIs, primary language allocation, and monthly contribution summary.</desc>
   <defs>
-    <clipPath id="left-panel-clip"><rect x="32" y="72" width="486" height="374"/></clipPath>
-    <clipPath id="right-panel-clip"><rect x="540" y="72" width="548" height="374"/></clipPath>
+    <clipPath id="left-panel-clip"><rect x="32" y="72" width="486" height="318"/></clipPath>
+    <clipPath id="right-panel-clip"><rect x="540" y="72" width="548" height="318"/></clipPath>
     ${metricClipPaths.join("\n")}
   </defs>
-  <rect x="16" y="16" width="1088" height="472" rx="10" fill="#070B14" stroke="#263449"/>
-  <path d="M16 16H1104V20H16z" fill="#2563EB"/>
-  <text x="32" y="47" fill="#FACC15" font-size="10" letter-spacing="1.5">02 // TELEMETRY</text>
-  <text x="1080" y="47" text-anchor="end" fill="#94A3B8" font-size="9">${escapeXml(scope)}</text>
-  <g id="metrics-panel" clip-path="url(#left-panel-clip)" overflow="hidden">
-    <rect x="32" y="72" width="486" height="374" rx="4" fill="#0F172A" stroke="#263449"/>
-  ${metricCards}
+
+  <rect x="16" y="16" width="1088" height="412" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+  <path d="M26 16H1094V20H26z" fill="${PALETTE.blue}"/>
+
+  <g font-family="${FONT_STACK}">
+    <text x="36" y="48" fill="${PALETTE.yellow}" font-size="11.5" font-weight="700" letter-spacing="1.4">TELEMETRY</text>
+    <text x="1084" y="48" text-anchor="end" fill="${PALETTE.label}" font-size="9.5">${escapeXml(scope)}</text>
   </g>
-  <g id="language-build-panel" clip-path="url(#right-panel-clip)" overflow="hidden">
-    <rect x="540" y="72" width="548" height="374" rx="4" fill="#0F172A" stroke="#263449"/>
-  <text x="560" y="103" fill="#FACC15" font-size="10" letter-spacing="1.2">CH-01 / LANG</text>
-  <text x="1068" y="103" text-anchor="end" fill="#64748B" font-size="8">PUBLIC REPOSITORY COUNTS</text>
-  ${languageRows}
-  <path d="M560 218H1068" stroke="#263449"/>
-  <text x="560" y="242" fill="#FACC15" font-size="10" letter-spacing="1.2">ACTIVE BUILDS</text>
-  <text x="1068" y="242" text-anchor="end" fill="#64748B" font-size="8">STATUS / MILESTONE</text>
-  <path d="M560 253H1068" stroke="#263449"/>
-  ${buildRows}
+
+  <g id="metrics-panel" clip-path="url(#left-panel-clip)" font-family="${FONT_STACK}">
+    <rect x="32" y="72" width="486" height="318" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    ${metricCards}
   </g>
-  <path d="M32 462H1088" stroke="#263449"/>
-  <text x="32" y="481" fill="#64748B" font-size="8">SOURCE / GITHUB REST${token ? " + GRAPHQL" : " · REST FALLBACK"}</text>
-  <text x="1080" y="481" text-anchor="end" fill="#64748B" font-size="8">ARGUSPERMONO · PENS</text>
+
+  <g id="language-build-panel" clip-path="url(#right-panel-clip)" font-family="${FONT_STACK}">
+    <rect x="540" y="72" width="548" height="318" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    <text x="560" y="102" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1.2">LANGUAGE ALLOCATION</text>
+    <text x="1068" y="102" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">PUBLIC REPOS</text>
+    ${languageRows}
+
+    <path d="M560 256H1068" stroke="${PALETTE.border}"/>
+    <text x="560" y="280" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1.2">MONTHLY ACTIVITY</text>
+    <text x="1068" y="280" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${hasCalendarActivity ? `${year} COMMITS` : "AWAITING CALENDAR TOKEN"}</text>
+    ${monthBars}
+  </g>
+
+  <path d="M32 406H1088" stroke="${PALETTE.border}"/>
+  <g font-family="${FONT_STACK}">
+    <text x="36" y="421" fill="${PALETTE.muted}" font-size="8.5">Source GitHub ${isCalendar ? "GraphQL and REST" : "REST API"}</text>
+    <text x="1084" y="421" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${escapeXml(user.login)} · PENS Surabaya</text>
+  </g>
 </svg>
 `;
 
@@ -265,8 +342,7 @@ async function fetchRestFallback() {
     if (event.type !== "PushEvent" || !event.created_at) continue;
     const eventDate = event.created_at.slice(0, 10);
     const count = event.payload?.commits?.length || 0;
-    const bucket = daysByDate.get(eventDate) || 0;
-    daysByDate.set(eventDate, bucket + count);
+    daysByDate.set(eventDate, (daysByDate.get(eventDate) || 0) + count);
     if (eventDate.startsWith(`${year}-`)) commits += count;
   }
   const start = new Date(Date.UTC(year, 0, 1));

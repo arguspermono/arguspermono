@@ -4,34 +4,47 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#070B14" />
-  <title>arguspermono // 3D Contribution City</title>
+  <title>arguspermono Contribution City</title>
   <style>
-    :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    :root {
+      color-scheme: dark;
+      font-family: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+    }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #070B14; }
     canvas { display: block; width: 100%; height: 100%; }
     .hud {
-      position: fixed; z-index: 2; top: 18px; left: 18px; width: min(520px, calc(100vw - 36px));
-      padding: 14px 16px; color: #F4F6F8; background: rgb(15 23 42 / 93%);
-      border: 1px solid #2563EB; border-left: 4px solid #EF4444; border-radius: 4px;
-      box-shadow: 0 10px 36px rgb(0 0 0 / 35%); pointer-events: none;
+      position: fixed; z-index: 2; top: 20px; left: 20px; width: min(460px, calc(100vw - 40px));
+      padding: 14px 18px; color: #F4F6F8; background: rgb(15 23 42 / 94%);
+      border: 1px solid #263449; border-left: 3px solid #2563EB; border-radius: 6px;
+      box-shadow: 0 12px 36px rgb(0 0 0 / 40%); pointer-events: none;
     }
-    .tag { color: #FACC15; font-size: 10px; letter-spacing: .14em; }
-    .title { margin-top: 6px; font-size: 15px; font-weight: 700; letter-spacing: .03em; }
-    .meta { margin-top: 9px; color: #CBD5E1; font-size: 11px; line-height: 1.6; }
-    .telemetry { display: flex; justify-content: space-between; gap: 10px; margin-top: 11px; padding-top: 9px; border-top: 1px solid #334155; }
-    .metric { color: #94A3B8; font-size: 8px; letter-spacing: .08em; }
-    .metric strong { display: block; margin-top: 4px; color: #F4F6F8; font-size: 14px; }
+    .tag { color: #FACC15; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .title { margin-top: 5px; font-size: 16px; font-weight: 700; letter-spacing: .02em; color: #F4F6F8; }
+    .meta { margin-top: 6px; color: #94A3B8; font-size: 10.5px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .telemetry {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #263449;
+    }
+    .metric { color: #64748B; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+    .metric strong { display: block; margin-top: 3px; color: #F4F6F8; font-size: 15px; font-weight: 700; }
     .legend {
-      position: fixed; right: 18px; bottom: 18px; z-index: 2; display: flex; gap: 12px;
-      padding: 10px 12px; color: #CBD5E1; background: rgb(15 23 42 / 92%);
-      border: 1px solid #334155; border-radius: 4px; font-size: 10px; pointer-events: none;
+      position: fixed; right: 20px; bottom: 20px; z-index: 2; display: flex; gap: 14px;
+      padding: 9px 14px; color: #CBD5E1; background: rgb(15 23 42 / 92%);
+      border: 1px solid #263449; border-radius: 6px; font-size: 10px; pointer-events: none;
     }
-    .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--swatch); }
-    #error { position: fixed; inset: auto 18px 18px; z-index: 4; display: none; color: #F4F6F8; background: #7F1D1D; padding: 12px; }
+    .legend span::before {
+      content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
+      background: var(--swatch); border-radius: 1px; vertical-align: -1px;
+    }
+    #error {
+      position: fixed; inset: auto 20px 20px; z-index: 4; display: none;
+      color: #F4F6F8; background: #7F1D1D; border-radius: 6px; padding: 12px 16px; font-size: 12px;
+    }
     @media (max-width: 620px) {
-      .hud { top: 10px; left: 10px; width: calc(100vw - 20px); padding: 10px 12px; }
-      .legend { right: 10px; bottom: 10px; gap: 8px; font-size: 9px; }
+      .hud { top: 12px; left: 12px; width: calc(100vw - 24px); padding: 12px 14px; }
+      .meta { white-space: normal; }
+      .legend { right: 12px; bottom: 12px; gap: 10px; font-size: 9px; }
     }
   </style>
   <script type="importmap">
@@ -40,20 +53,23 @@
 </head>
 <body>
   <header class="hud">
-    <div class="tag">03 // 3D MATRIX · CH-01</div>
-    <div class="title">CONTRIBUTION CITY // <span id="year">—</span></div>
-    <div class="meta" id="info">Loading contribution telemetry…</div>
+    <div class="tag">Contribution City</div>
+    <div class="title">GitHub Activity <span id="year">2026</span></div>
+    <div class="meta" id="info">Drag to orbit · Scroll to zoom · Hover a pillar</div>
     <div class="telemetry">
-      <div class="metric">COMMITS<strong id="commits">—</strong></div>
-      <div class="metric">PULL REQS<strong id="pullRequests">—</strong></div>
-      <div class="metric" id="streakMetric">DAY STREAK<strong id="streak">—</strong></div>
-      <div class="metric">PUBLIC REPOS<strong id="repos">—</strong></div>
-      <div class="metric">PUBLIC STARS<strong id="stars">—</strong></div>
+      <div class="metric">Repos<strong id="repos">-</strong></div>
+      <div class="metric">Pull Reqs<strong id="pullRequests">-</strong></div>
+      <div class="metric" id="commitsMetric">Commits<strong id="commits">-</strong></div>
+      <div class="metric" id="streakMetric">Streak<strong id="streak">-</strong></div>
+      <div class="metric" id="extraMetric"><span id="extraLabel">Languages</span><strong id="extraValue">-</strong></div>
     </div>
   </header>
+
   <aside class="legend" aria-label="Contribution intensity legend">
-    <span style="--swatch:#1E293B">0</span><span style="--swatch:#2563EB">LOW</span>
-    <span style="--swatch:#FACC15">MID</span><span style="--swatch:#EF4444">HIGH</span>
+    <span style="--swatch:#1E293B">None</span>
+    <span style="--swatch:#2563EB">Low</span>
+    <span style="--swatch:#FACC15">Mid</span>
+    <span style="--swatch:#EF4444">High</span>
   </aside>
   <div id="error" role="alert"></div>
 
@@ -64,6 +80,7 @@
     const info = document.getElementById("info");
     const errorBox = document.getElementById("error");
     const palette = ["#1E293B", "#2563EB", "#FACC15", "#EF4444"];
+    const defaultHint = "Drag to orbit · Scroll to zoom · Hover a pillar";
 
     async function start() {
       let data = window.__GUNDAM_DATA__;
@@ -72,21 +89,37 @@
         if (!response.ok) throw new Error(`Telemetry request failed: HTTP ${response.status}`);
         data = await response.json();
       }
+
       document.getElementById("year").textContent = data.year;
-      document.getElementById("commits").textContent = data.commits;
+      document.getElementById("repos").textContent = data.publicRepos;
       document.getElementById("pullRequests").textContent = data.pullRequests;
+      document.getElementById("commits").textContent = data.commits;
+      if (data.commits === 0) {
+        document.getElementById("commits").style.color = "#94A3B8";
+      }
+
       if (data.streak > 1) {
-        document.getElementById("streak").textContent = `${data.streak} DAYS`;
+        document.getElementById("streak").textContent = `${data.streak}d`;
       } else {
         document.getElementById("streakMetric").remove();
       }
-      document.getElementById("repos").textContent = data.publicRepos;
-      document.getElementById("stars").textContent = data.stars === 0 ? "0 · NONE YET" : data.stars;
-      info.textContent = `${data.scope} · Drag to orbit / scroll to zoom / hover a block`;
+
+      if (data.stars > 0) {
+        document.getElementById("extraLabel").textContent = "Stars";
+        document.getElementById("extraValue").textContent = data.stars;
+      } else if (typeof data.languageCount === "number") {
+        document.getElementById("extraLabel").textContent = "Languages";
+        document.getElementById("extraValue").textContent = data.languageCount;
+      } else {
+        document.getElementById("extraMetric").remove();
+      }
+
+      info.textContent = defaultHint;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#070B14");
       scene.fog = new THREE.Fog("#070B14", 24, 58);
+
       const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
       const dates = data.contributionDays;
       const firstDay = new Date(Date.UTC(data.year, 0, 1));
@@ -94,7 +127,8 @@
       const cityWidth = weekCount * 0.49;
       const centerX = ((weekCount - 1) * 0.49) / 2;
       const centerZ = 1.47;
-      camera.position.set(centerX + 3, cityWidth * 0.69, cityWidth * 0.88);
+      camera.position.set(centerX + 2.5, cityWidth * 0.62, cityWidth * 0.84);
+
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
       renderer.setSize(innerWidth, innerHeight);
@@ -104,35 +138,38 @@
       document.body.appendChild(renderer.domElement);
 
       const controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(centerX, 0, centerZ);
+      controls.target.set(centerX, 0.1, centerZ);
       controls.enableDamping = true;
       controls.minPolarAngle = 0.35;
       controls.maxPolarAngle = 1.35;
       controls.minDistance = 12;
       controls.maxDistance = 54;
+
       scene.add(new THREE.HemisphereLight("#F4F6F8", "#0F172A", 2.1));
       const keyLight = new THREE.DirectionalLight("#F4F6F8", 3.2);
       keyLight.position.set(-8, 24, 10);
       scene.add(keyLight);
-      const accentLight = new THREE.PointLight("#2563EB", 36, 46);
-      accentLight.position.set(30, 12, -8);
+      const accentLight = new THREE.PointLight("#2563EB", 38, 46);
+      accentLight.position.set(centerX + 12, 12, -8);
       scene.add(accentLight);
+
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(100, 70),
         new THREE.MeshStandardMaterial({ color: "#0F172A", roughness: 0.88, metalness: 0.18 }),
       );
       floor.rotation.x = -Math.PI / 2;
-      floor.position.set(13, -0.12, 3);
+      floor.position.set(centerX, -0.12, centerZ + 1.5);
       scene.add(floor);
-      const grid = new THREE.GridHelper(54, 54, "#2563EB", "#1E293B");
-      grid.position.set(13, -0.1, 3);
-      grid.material.opacity = 0.4;
+
+      const grid = new THREE.GridHelper(56, 56, "#2563EB", "#1E293B");
+      grid.position.set(centerX, -0.1, centerZ + 1.5);
+      grid.material.opacity = 0.42;
       grid.material.transparent = true;
       scene.add(grid);
 
       const orbit = new THREE.Mesh(
         new THREE.TorusGeometry(cityWidth / 2 + 1.25, 0.055, 6, 112),
-        new THREE.MeshStandardMaterial({ color: "#2563EB", roughness: 0.5, metalness: 0.35 }),
+        new THREE.MeshStandardMaterial({ color: "#2563EB", roughness: 0.48, metalness: 0.35 }),
       );
       orbit.rotation.x = Math.PI / 2;
       orbit.scale.y = 0.36;
@@ -141,18 +178,21 @@
 
       const buildings = [];
       const maxCount = Math.max(1, ...dates.map((day) => day.contributionCount));
-      const boxGeometry = new THREE.BoxGeometry(0.31, 1, 0.31);
+      const boxGeometry = new THREE.BoxGeometry(0.32, 1, 0.32);
       for (const day of dates) {
         const date = new Date(`${day.date}T00:00:00Z`);
         const dayOfYear = Math.floor((date - firstDay) / 86400000);
         const week = Math.floor((dayOfYear + firstDay.getUTCDay()) / 7);
         const weekday = date.getUTCDay();
         const amount = day.contributionCount;
-        const height = amount === 0 ? 0.08 : 0.22 + (amount / maxCount) * 2.5;
+        const height = amount === 0 ? 0.09 : 0.24 + (amount / maxCount) * 2.55;
         const intensity = amount === 0 ? 0 : Math.min(3, Math.ceil((amount / maxCount) * 3));
         const material = new THREE.MeshStandardMaterial({
-          color: palette[intensity], roughness: 0.42, metalness: 0.28,
-          emissive: palette[intensity], emissiveIntensity: amount ? 0.055 : 0,
+          color: palette[intensity],
+          roughness: 0.42,
+          metalness: 0.28,
+          emissive: palette[intensity],
+          emissiveIntensity: amount ? 0.08 : 0,
         });
         const building = new THREE.Mesh(boxGeometry, material);
         building.scale.y = height;
@@ -162,20 +202,29 @@
         buildings.push(building);
       }
 
-      const monthTotals = data.monthlyContributions;
+      const monthTotals = data.monthlyContributions || [];
       const maxMonth = Math.max(1, ...monthTotals);
       monthTotals.forEach((count, month) => {
         if (count === 0) return;
-        const height = 0.3 + (count / maxMonth) * 3.6;
+        const height = 0.32 + (count / maxMonth) * 3.6;
         const pillar = new THREE.Mesh(
           new THREE.CylinderGeometry(0.12, 0.21, height, 6),
-          new THREE.MeshStandardMaterial({ color: "#FACC15", emissive: "#FACC15", emissiveIntensity: 0.12, metalness: 0.42, roughness: 0.32 }),
+          new THREE.MeshStandardMaterial({
+            color: "#FACC15",
+            emissive: "#FACC15",
+            emissiveIntensity: 0.14,
+            metalness: 0.42,
+            roughness: 0.32,
+          }),
         );
         const firstOfMonth = new Date(Date.UTC(data.year, month, 1));
         const dayOfYear = Math.floor((firstOfMonth - firstDay) / 86400000);
         const monthWeek = Math.floor((dayOfYear + firstDay.getUTCDay()) / 7);
         pillar.position.set(monthWeek * 0.49, height / 2, -1.25);
-        pillar.userData = { month: new Date(Date.UTC(data.year, month, 1)).toLocaleString("en", { month: "short", timeZone: "UTC" }), count };
+        pillar.userData = {
+          month: firstOfMonth.toLocaleString("en", { month: "long", timeZone: "UTC" }),
+          count,
+        };
         scene.add(pillar);
         buildings.push(pillar);
       });
@@ -191,6 +240,7 @@
         camera.updateProjectionMatrix();
         renderer.setSize(innerWidth, innerHeight);
       });
+
       let frameCount = 0;
       function animate() {
         requestAnimationFrame(animate);
@@ -201,14 +251,15 @@
           const item = hit.object.userData;
           info.textContent = item.date
             ? `${item.date} · ${item.count} contribution${item.count === 1 ? "" : "s"}`
-            : `${item.month} telemetry · ${item.count} contributions`;
+            : `${item.month} · ${item.count} contributions`;
         } else {
-          info.textContent = `${data.scope} · Drag to orbit / scroll to zoom / hover a block`;
+          info.textContent = defaultHint;
         }
         renderer.render(scene, camera);
         frameCount += 1;
         if (frameCount === 10) window.__SCENE_READY__ = true;
       }
+
       window.__SCENE_READY__ = false;
       animate();
     }
@@ -217,7 +268,7 @@
     start().catch((error) => {
       console.error(error);
       window.__SCENE_ERROR__ = error.message;
-      errorBox.textContent = `Unable to load the 3D telemetry: ${error.message}`;
+      errorBox.textContent = `Unable to load Contribution City: ${error.message}`;
       errorBox.style.display = "block";
     });
   </script>

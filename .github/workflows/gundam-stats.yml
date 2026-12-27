@@ -18,6 +18,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
       - name: Generate Gundam profile telemetry
         env:
           GH_USER: arguspermono
