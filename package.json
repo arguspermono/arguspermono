@@ -1,0 +1,9 @@
+{
+  "name": "arguspermono-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stats:svg": "node scripts/generate-gundam-svg.mjs",
+    "stats:3d": "node scripts/render-3d-png.mjs"
+  }
+}
