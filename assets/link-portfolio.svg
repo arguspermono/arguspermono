@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="146" height="38" viewBox="0 0 146 38" role="img" aria-label="PORTFOLIO">
-  <rect x="1" y="1" width="144" height="36" rx="6" fill="#0F172A" stroke="#263449"/>
-  <rect x="14" y="14" width="10" height="10" rx="2" fill="#FACC15"/>
-  <text x="81" y="24" text-anchor="middle" fill="#F4F6F8" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="0.6">PORTFOLIO</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="308" height="46" viewBox="0 0 308 46" role="img" aria-label="aryabaguspermono.my.id">
+  <rect x="1" y="1" width="306" height="44" rx="8" fill="#0F172A" stroke="#263449"/>
+  <rect x="1" y="1" width="4" height="44" rx="2" fill="#FACC15"/>
+  <g transform="translate(45 13)"><circle cx="10" cy="10" r="8" fill="none" stroke="#FACC15" stroke-width="1.8"/><path d="M2.5 10h15M10 2a11 11 0 0 1 0 16M10 2a11 11 0 0 0 0 16" fill="none" stroke="#FACC15" stroke-width="1.5"/></g>
+  <text x="75" y="28" fill="#F4F6F8" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace" font-size="13.5" font-weight="700" letter-spacing="0.3">aryabaguspermono.my.id</text>
 </svg>

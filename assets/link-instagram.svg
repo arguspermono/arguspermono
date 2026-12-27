@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="146" height="38" viewBox="0 0 146 38" role="img" aria-label="INSTAGRAM">
-  <rect x="1" y="1" width="144" height="36" rx="6" fill="#0F172A" stroke="#263449"/>
-  <rect x="14" y="14" width="10" height="10" rx="2" fill="#EF4444"/>
-  <text x="81" y="24" text-anchor="middle" fill="#F4F6F8" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="0.6">INSTAGRAM</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="308" height="46" viewBox="0 0 308 46" role="img" aria-label="@argus_.10">
+  <rect x="1" y="1" width="306" height="44" rx="8" fill="#0F172A" stroke="#263449"/>
+  <rect x="1" y="1" width="4" height="44" rx="2" fill="#EF4444"/>
+  <g transform="translate(95 13)"><rect x="2.5" y="2.5" width="15" height="15" rx="4.2" fill="none" stroke="#EF4444" stroke-width="1.8"/><circle cx="10" cy="10" r="3.6" fill="none" stroke="#EF4444" stroke-width="1.7"/><circle cx="14.3" cy="5.7" r="1" fill="#EF4444"/></g>
+  <text x="125" y="28" fill="#F4F6F8" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace" font-size="13.5" font-weight="700" letter-spacing="0.3">@argus_.10</text>
 </svg>

@@ -1,13 +1,11 @@
-<div align="center">
+<p align="center">
   <img src="./assets/gundam-hero.svg" width="100%" alt="Arya Bagus Permono" />
-</div>
+</p>
 
 <p align="center">
-  <a href="https://www.aryabaguspermono.my.id/"><img src="./assets/link-portfolio.svg" alt="Portfolio" height="36" /></a>
-  &nbsp;
-  <a href="https://www.instagram.com/argus_.10/"><img src="./assets/link-instagram.svg" alt="Instagram" height="36" /></a>
-  &nbsp;
-  <a href="https://argusknight10.itch.io/"><img src="./assets/link-itch.svg" alt="itch.io" height="36" /></a>
+  <a href="https://www.aryabaguspermono.my.id/"><img src="./assets/link-portfolio.svg" alt="Portfolio aryabaguspermono.my.id" width="32%" /></a>
+  <a href="https://www.instagram.com/argus_.10/"><img src="./assets/link-instagram.svg" alt="Instagram @argus_.10" width="32%" /></a>
+  <a href="https://argusknight10.itch.io/"><img src="./assets/link-itch.svg" alt="itch.io argusknight10" width="32%" /></a>
 </p>
 
 <p align="center">
