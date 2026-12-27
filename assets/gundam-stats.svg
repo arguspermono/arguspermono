@@ -1,88 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="528" viewBox="0 0 1120 528" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="496" viewBox="0 0 1120 496" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">Gundam profile telemetry for arguspermono</title>
-  <desc id="desc">Five GitHub KPIs, CH-01 language allocation, and featured project build logs.</desc>
-  <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1E293B" opacity=".35"/></pattern></defs>
-  <rect width="1120" height="528" rx="12" fill="#070B14" stroke="#2563EB"/>
-  <rect width="1120" height="528" rx="12" fill="url(#grid)"/>
-  <path d="M0 0H1120V6H0z" fill="#2563EB"/><path d="M0 6H224V10H0z" fill="#EF4444"/><path d="M224 6H302V10H224z" fill="#FACC15"/>
-  <text x="28" y="44" fill="#FACC15" font-size="11" letter-spacing="2">02 // TELEMETRY · PILOT @arguspermono</text>
-  <text x="1092" y="44" text-anchor="end" fill="#64748B" font-size="10">CONTRIBUTION CALENDAR · 2026 YTD</text>
-  <g><rect x="28" y="112" width="204" height="86" rx="5" fill="#0F172A" stroke="#263449"/>
-      <rect x="28" y="112" width="4" height="86" fill="#F4F6F8"/>
-      <text x="45" y="140" fill="#94A3B8" font-size="10" letter-spacing="1">2026 COMMITS</text>
-      <text x="45" y="181" fill="#F4F6F8" font-size="31" font-weight="700">266</text></g>
-<g><rect x="244" y="112" width="204" height="86" rx="5" fill="#0F172A" stroke="#263449"/>
-      <rect x="244" y="112" width="4" height="86" fill="#2563EB"/>
-      <text x="261" y="140" fill="#94A3B8" font-size="10" letter-spacing="1">PULL REQUESTS</text>
-      <text x="261" y="181" fill="#2563EB" font-size="31" font-weight="700">199</text></g>
-<g><rect x="460" y="112" width="204" height="86" rx="5" fill="#0F172A" stroke="#263449"/>
-      <rect x="460" y="112" width="4" height="86" fill="#FACC15"/>
-      <text x="477" y="140" fill="#94A3B8" font-size="10" letter-spacing="1">DAY STREAK</text>
-      <text x="477" y="181" fill="#FACC15" font-size="31" font-weight="700">1</text></g>
-<g><rect x="676" y="112" width="204" height="86" rx="5" fill="#0F172A" stroke="#263449"/>
-      <rect x="676" y="112" width="4" height="86" fill="#F4F6F8"/>
-      <text x="693" y="140" fill="#94A3B8" font-size="10" letter-spacing="1">PUBLIC REPOS</text>
-      <text x="693" y="181" fill="#F4F6F8" font-size="31" font-weight="700">29</text></g>
-<g><rect x="892" y="112" width="204" height="86" rx="5" fill="#0F172A" stroke="#263449"/>
-      <rect x="892" y="112" width="4" height="86" fill="#EF4444"/>
-      <text x="909" y="140" fill="#94A3B8" font-size="10" letter-spacing="1">REPO STARS</text>
-      <text x="909" y="181" fill="#EF4444" font-size="31" font-weight="700">0</text></g>
-  <rect x="28" y="220" width="496" height="256" rx="5" fill="#0F172A" stroke="#263449"/>
-  <text x="52" y="251" fill="#FACC15" font-size="11" letter-spacing="2">CH-01 / LANG</text>
-  <text x="500" y="251" text-anchor="end" fill="#64748B" font-size="9">PUBLIC REPOSITORY ALLOCATION</text>
-  <path d="M52 266H500" stroke="#263449"/>
-  <text x="70" y="304" fill="#E2E8F0" font-size="12">C#</text>
-      <rect x="205" y="293" width="208" height="9" rx="2" fill="#1E293B"/>
-      <rect x="205" y="293" width="208" height="9" rx="2" fill="#F4F6F8"/>
-      <text x="425" y="304" fill="#94A3B8" font-size="11">10 REPOS</text>
-<text x="70" y="332" fill="#E2E8F0" font-size="12">Python</text>
-      <rect x="205" y="321" width="208" height="9" rx="2" fill="#1E293B"/>
-      <rect x="205" y="321" width="62" height="9" rx="2" fill="#2563EB"/>
-      <text x="425" y="332" fill="#94A3B8" font-size="11">3 REPOS</text>
-<text x="70" y="360" fill="#E2E8F0" font-size="12">JavaScript</text>
-      <rect x="205" y="349" width="208" height="9" rx="2" fill="#1E293B"/>
-      <rect x="205" y="349" width="62" height="9" rx="2" fill="#FACC15"/>
-      <text x="425" y="360" fill="#94A3B8" font-size="11">3 REPOS</text>
-<text x="70" y="388" fill="#E2E8F0" font-size="12">C++</text>
-      <rect x="205" y="377" width="208" height="9" rx="2" fill="#1E293B"/>
-      <rect x="205" y="377" width="21" height="9" rx="2" fill="#EF4444"/>
-      <text x="425" y="388" fill="#94A3B8" font-size="11">1 REPO</text>
-<text x="70" y="416" fill="#E2E8F0" font-size="12">Dart</text>
-      <rect x="205" y="405" width="208" height="9" rx="2" fill="#1E293B"/>
-      <rect x="205" y="405" width="21" height="9" rx="2" fill="#F4F6F8"/>
-      <text x="425" y="416" fill="#94A3B8" font-size="11">1 REPO</text>
-  <text x="52" y="456" fill="#64748B" font-size="9">LANGUAGE SIGNAL · REPOSITORY COUNT</text>
-  <rect x="548" y="220" width="544" height="256" rx="5" fill="#0F172A" stroke="#263449"/>
-  <text x="574" y="251" fill="#FACC15" font-size="11" letter-spacing="2">04 // ACTIVE UNIT LOGS</text>
-  <text x="1066" y="251" text-anchor="end" fill="#64748B" font-size="9">STATUS / MILESTONE</text>
-  <path d="M574 266H1066" stroke="#263449"/>
-  <g><path d="M602 267h7v22h-7z" fill="#F4F6F8"/>
-      <text x="622" y="282" fill="#F4F6F8" font-size="12" font-weight="700">AURA-AGENT</text>
-      <text x="622" y="296" fill="#94A3B8" font-size="9">MULTIMODAL CLAIM VERIFICATION</text>
-      <text x="1060" y="282" text-anchor="end" fill="#F4F6F8" font-size="9">CLOUD RUN / VERTEX AI</text>
-      <path d="M622 303H1060" stroke="#1E293B"/></g>
-<g><path d="M602 306h7v22h-7z" fill="#2563EB"/>
-      <text x="622" y="321" fill="#F4F6F8" font-size="12" font-weight="700">WARNET</text>
-      <text x="622" y="335" fill="#94A3B8" font-size="9">CIVIC TICKETING + RECEIPT OCR</text>
-      <text x="1060" y="321" text-anchor="end" fill="#2563EB" font-size="9">STACK 2026 SEMIFINALIST</text>
-      <path d="M622 342H1060" stroke="#1E293B"/></g>
-<g><path d="M602 345h7v22h-7z" fill="#FACC15"/>
-      <text x="622" y="360" fill="#F4F6F8" font-size="12" font-weight="700">MBG ARCADE</text>
-      <text x="622" y="374" fill="#94A3B8" font-size="9">UNITY + ARDUINO SERIAL / COM</text>
-      <text x="1060" y="360" text-anchor="end" fill="#FACC15" font-size="9">HARDWARE LINK</text>
-      <path d="M622 381H1060" stroke="#1E293B"/></g>
-<g><path d="M602 384h7v22h-7z" fill="#EF4444"/>
-      <text x="622" y="399" fill="#F4F6F8" font-size="12" font-weight="700">PARKCORE</text>
-      <text x="622" y="413" fill="#94A3B8" font-size="9">IOT SMART PARKING + 3D TWIN</text>
-      <text x="1060" y="399" text-anchor="end" fill="#EF4444" font-size="9">DIGITAL TWIN</text>
-      <path d="M622 420H1060" stroke="#1E293B"/></g>
-<g><path d="M602 423h7v22h-7z" fill="#F4F6F8"/>
-      <text x="622" y="438" fill="#F4F6F8" font-size="12" font-weight="700">MEDIAPENS / ENT</text>
-      <text x="622" y="452" fill="#94A3B8" font-size="9">CAMPUS MEDIA + WEBAR</text>
-      <text x="1060" y="438" text-anchor="end" fill="#F4F6F8" font-size="9">PCFEST 2026 · 3RD PLACE</text>
-      <path d="M622 459H1060" stroke="#1E293B"/></g>
-  <path d="M28 492H1092" stroke="#263449"/>
-  <text x="28" y="513" fill="#64748B" font-size="9">SOURCE // GITHUB REST + GRAPHQL</text>
-  <text x="1092" y="513" text-anchor="end" fill="#EF4444" font-size="9">RX-78 // SYSTEMS NOMINAL</text>
+  <desc id="desc">Four GitHub KPIs, CH-01 language allocation, and five featured build milestones.</desc>
+  <defs>
+    <clipPath id="left-panel-clip"><rect x="32" y="72" width="486" height="374"/></clipPath>
+    <clipPath id="right-panel-clip"><rect x="540" y="72" width="548" height="374"/></clipPath>
+    <clipPath id="metric-clip-0"><rect x="56" y="98" width="204" height="138"/></clipPath>
+<clipPath id="metric-clip-1"><rect x="290" y="98" width="204" height="138"/></clipPath>
+<clipPath id="metric-clip-2"><rect x="56" y="264" width="204" height="138"/></clipPath>
+<clipPath id="metric-clip-3"><rect x="290" y="264" width="204" height="138"/></clipPath>
+  </defs>
+  <rect x="16" y="16" width="1088" height="472" rx="10" fill="#070B14" stroke="#263449"/>
+  <path d="M16 16H1104V20H16z" fill="#2563EB"/>
+  <text x="32" y="47" fill="#FACC15" font-size="10" letter-spacing="1.5">02 // TELEMETRY</text>
+  <text x="1080" y="47" text-anchor="end" fill="#94A3B8" font-size="9">PUBLIC PUSH EVENTS · RECENT WINDOW</text>
+  <g id="metrics-panel" clip-path="url(#left-panel-clip)" overflow="hidden">
+    <rect x="32" y="72" width="486" height="374" rx="4" fill="#0F172A" stroke="#263449"/>
+  <g data-metric-box="48,90,220,154" clip-path="url(#metric-clip-0)">
+      <rect x="48" y="90" width="220" height="154" rx="4" fill="#0F172A" stroke="#263449"/>
+      <rect x="48" y="90" width="3" height="154" fill="#F4F6F8"/>
+      <text x="64" y="119" fill="#94A3B8" font-size="9" letter-spacing=".7">RECENT PUSH COMMITS</text>
+      <text x="64" y="172" fill="#F4F6F8" font-size="31" font-weight="700">0</text>
+      <text x="64" y="219" fill="#94A3B8" font-size="8.5">PUBLIC PUSH EVENTS · RECENT</text>
+    </g>
+<g data-metric-box="282,90,220,154" clip-path="url(#metric-clip-1)">
+      <rect x="282" y="90" width="220" height="154" rx="4" fill="#0F172A" stroke="#263449"/>
+      <rect x="282" y="90" width="3" height="154" fill="#2563EB"/>
+      <text x="298" y="119" fill="#94A3B8" font-size="9" letter-spacing=".7">PULL REQUESTS</text>
+      <text x="298" y="172" fill="#2563EB" font-size="31" font-weight="700">31</text>
+      <text x="298" y="219" fill="#94A3B8" font-size="8.5">AUTHORED · GITHUB SEARCH</text>
+    </g>
+<g data-metric-box="48,256,220,154" clip-path="url(#metric-clip-2)">
+      <rect x="48" y="256" width="220" height="154" rx="4" fill="#0F172A" stroke="#263449"/>
+      <rect x="48" y="256" width="3" height="154" fill="#F4F6F8"/>
+      <text x="64" y="285" fill="#94A3B8" font-size="9" letter-spacing=".7">PUBLIC REPOSITORIES</text>
+      <text x="64" y="338" fill="#F4F6F8" font-size="31" font-weight="700">29</text>
+      <text x="64" y="385" fill="#94A3B8" font-size="8.5">OWNED · NON-FORK</text>
+    </g>
+<g data-metric-box="282,256,220,154" clip-path="url(#metric-clip-3)">
+      <rect x="282" y="256" width="220" height="154" rx="4" fill="#0F172A" stroke="#263449"/>
+      <rect x="282" y="256" width="3" height="154" fill="#EF4444"/>
+      <text x="298" y="285" fill="#94A3B8" font-size="9" letter-spacing=".7">PUBLIC REPO STARS</text>
+      <text x="298" y="338" fill="#EF4444" font-size="31" font-weight="700">0</text>
+      <text x="298" y="385" fill="#94A3B8" font-size="8.5">NO PUBLIC STARS YET</text>
+    </g>
+  </g>
+  <g id="language-build-panel" clip-path="url(#right-panel-clip)" overflow="hidden">
+    <rect x="540" y="72" width="548" height="374" rx="4" fill="#0F172A" stroke="#263449"/>
+  <text x="560" y="103" fill="#FACC15" font-size="10" letter-spacing="1.2">CH-01 / LANG</text>
+  <text x="1068" y="103" text-anchor="end" fill="#64748B" font-size="8">PUBLIC REPOSITORY COUNTS</text>
+  <text x="560" y="140" fill="#E2E8F0" font-size="10">C#</text>
+      <rect x="728" y="132" width="190" height="7" rx="2" fill="#1E293B"/>
+      <rect x="728" y="132" width="190" height="7" rx="2" fill="#F4F6F8"/>
+      <text x="932" y="140" fill="#94A3B8" font-size="9">10 REPOS</text>
+<text x="560" y="160" fill="#E2E8F0" font-size="10">JavaScript</text>
+      <rect x="728" y="152" width="190" height="7" rx="2" fill="#1E293B"/>
+      <rect x="728" y="152" width="76" height="7" rx="2" fill="#2563EB"/>
+      <text x="932" y="160" fill="#94A3B8" font-size="9">4 REPOS</text>
+<text x="560" y="180" fill="#E2E8F0" font-size="10">Python</text>
+      <rect x="728" y="172" width="190" height="7" rx="2" fill="#1E293B"/>
+      <rect x="728" y="172" width="57" height="7" rx="2" fill="#FACC15"/>
+      <text x="932" y="180" fill="#94A3B8" font-size="9">3 REPOS</text>
+<text x="560" y="200" fill="#E2E8F0" font-size="10">C++</text>
+      <rect x="728" y="192" width="190" height="7" rx="2" fill="#1E293B"/>
+      <rect x="728" y="192" width="19" height="7" rx="2" fill="#EF4444"/>
+      <text x="932" y="200" fill="#94A3B8" font-size="9">1 REPO</text>
+  <path d="M560 218H1068" stroke="#263449"/>
+  <text x="560" y="242" fill="#FACC15" font-size="10" letter-spacing="1.2">ACTIVE BUILDS</text>
+  <text x="1068" y="242" text-anchor="end" fill="#64748B" font-size="8">STATUS / MILESTONE</text>
+  <path d="M560 253H1068" stroke="#263449"/>
+  <g>
+      <text x="560" y="270" fill="#F4F6F8" font-size="9" font-weight="700">AURA-AGENT</text>
+      <text x="680" y="270" fill="#94A3B8" font-size="9">MULTIMODAL CLAIM VERIFICATION</text>
+      <text x="1068" y="270" text-anchor="end" fill="#F4F6F8" font-size="8">CLOUD RUN / VERTEX AI</text>
+      <path d="M560 280H1068" stroke="#1E293B"/>
+    </g>
+<g>
+      <text x="560" y="299" fill="#2563EB" font-size="9" font-weight="700">WARNET</text>
+      <text x="680" y="299" fill="#94A3B8" font-size="9">CIVIC TICKETING / RECEIPT OCR</text>
+      <text x="1068" y="299" text-anchor="end" fill="#2563EB" font-size="8">STACK 2026 SEMIFINALIST</text>
+      <path d="M560 309H1068" stroke="#1E293B"/>
+    </g>
+<g>
+      <text x="560" y="328" fill="#FACC15" font-size="9" font-weight="700">MBG ARCADE</text>
+      <text x="680" y="328" fill="#94A3B8" font-size="9">UNITY + ARDUINO CONTROLLER</text>
+      <text x="1068" y="328" text-anchor="end" fill="#FACC15" font-size="8">SERIAL / COM LINK</text>
+      <path d="M560 338H1068" stroke="#1E293B"/>
+    </g>
+<g>
+      <text x="560" y="357" fill="#EF4444" font-size="9" font-weight="700">PARKCORE</text>
+      <text x="680" y="357" fill="#94A3B8" font-size="9">SMART-PARKING SIMULATOR</text>
+      <text x="1068" y="357" text-anchor="end" fill="#EF4444" font-size="8">IOT / 3D DIGITAL TWIN</text>
+      <path d="M560 367H1068" stroke="#1E293B"/>
+    </g>
+<g>
+      <text x="560" y="386" fill="#F4F6F8" font-size="9" font-weight="700">MEDIAPENS + ENT CREWS</text>
+      <text x="680" y="386" fill="#94A3B8" font-size="9">CAMPUS MEDIA / WEBAR</text>
+      <text x="1068" y="386" text-anchor="end" fill="#F4F6F8" font-size="8">PCFEST 2026 · 3RD PLACE</text>
+      <path d="M560 396H1068" stroke="#1E293B"/>
+    </g>
+  </g>
+  <path d="M32 462H1088" stroke="#263449"/>
+  <text x="32" y="481" fill="#64748B" font-size="8">SOURCE / GITHUB REST · REST FALLBACK</text>
+  <text x="1080" y="481" text-anchor="end" fill="#64748B" font-size="8">ARGUSPERMONO · PENS</text>
 </svg>

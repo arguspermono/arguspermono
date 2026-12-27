@@ -46,9 +46,9 @@
     <div class="telemetry">
       <div class="metric">COMMITS<strong id="commits">—</strong></div>
       <div class="metric">PULL REQS<strong id="pullRequests">—</strong></div>
-      <div class="metric">DAY STREAK<strong id="streak">—</strong></div>
+      <div class="metric" id="streakMetric">DAY STREAK<strong id="streak">—</strong></div>
       <div class="metric">PUBLIC REPOS<strong id="repos">—</strong></div>
-      <div class="metric">REPO STARS<strong id="stars">—</strong></div>
+      <div class="metric">PUBLIC STARS<strong id="stars">—</strong></div>
     </div>
   </header>
   <aside class="legend" aria-label="Contribution intensity legend">
@@ -75,16 +75,26 @@
       document.getElementById("year").textContent = data.year;
       document.getElementById("commits").textContent = data.commits;
       document.getElementById("pullRequests").textContent = data.pullRequests;
-      document.getElementById("streak").textContent = `${data.streak}D`;
+      if (data.streak > 1) {
+        document.getElementById("streak").textContent = `${data.streak} DAYS`;
+      } else {
+        document.getElementById("streakMetric").remove();
+      }
       document.getElementById("repos").textContent = data.publicRepos;
-      document.getElementById("stars").textContent = data.stars;
+      document.getElementById("stars").textContent = data.stars === 0 ? "0 · NONE YET" : data.stars;
       info.textContent = `${data.scope} · Drag to orbit / scroll to zoom / hover a block`;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#070B14");
       scene.fog = new THREE.Fog("#070B14", 24, 58);
       const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
-      camera.position.set(16, 18, 23);
+      const dates = data.contributionDays;
+      const firstDay = new Date(Date.UTC(data.year, 0, 1));
+      const weekCount = Math.ceil((dates.length + firstDay.getUTCDay()) / 7);
+      const cityWidth = weekCount * 0.49;
+      const centerX = ((weekCount - 1) * 0.49) / 2;
+      const centerZ = 1.47;
+      camera.position.set(centerX + 3, cityWidth * 0.69, cityWidth * 0.88);
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
       renderer.setSize(innerWidth, innerHeight);
@@ -94,7 +104,7 @@
       document.body.appendChild(renderer.domElement);
 
       const controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(13, 0, 2.6);
+      controls.target.set(centerX, 0, centerZ);
       controls.enableDamping = true;
       controls.minPolarAngle = 0.35;
       controls.maxPolarAngle = 1.35;
@@ -120,10 +130,17 @@
       grid.material.transparent = true;
       scene.add(grid);
 
+      const orbit = new THREE.Mesh(
+        new THREE.TorusGeometry(cityWidth / 2 + 1.25, 0.055, 6, 112),
+        new THREE.MeshStandardMaterial({ color: "#2563EB", roughness: 0.5, metalness: 0.35 }),
+      );
+      orbit.rotation.x = Math.PI / 2;
+      orbit.scale.y = 0.36;
+      orbit.position.set(centerX, 0.025, centerZ);
+      scene.add(orbit);
+
       const buildings = [];
-      const dates = data.contributionDays;
       const maxCount = Math.max(1, ...dates.map((day) => day.contributionCount));
-      const firstDay = new Date(Date.UTC(data.year, 0, 1));
       const boxGeometry = new THREE.BoxGeometry(0.31, 1, 0.31);
       for (const day of dates) {
         const date = new Date(`${day.date}T00:00:00Z`);
@@ -148,6 +165,7 @@
       const monthTotals = data.monthlyContributions;
       const maxMonth = Math.max(1, ...monthTotals);
       monthTotals.forEach((count, month) => {
+        if (count === 0) return;
         const height = 0.3 + (count / maxMonth) * 3.6;
         const pillar = new THREE.Mesh(
           new THREE.CylinderGeometry(0.12, 0.21, height, 6),
