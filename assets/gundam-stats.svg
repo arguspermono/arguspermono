@@ -11,11 +11,11 @@
   <g><rect x="28" y="112" width="204" height="86" rx="5" fill="#0F172A" stroke="#263449"/>
       <rect x="28" y="112" width="4" height="86" fill="#F4F6F8"/>
       <text x="45" y="140" fill="#94A3B8" font-size="10" letter-spacing="1">2026 COMMITS</text>
-      <text x="45" y="181" fill="#F4F6F8" font-size="31" font-weight="700">266</text></g>
+      <text x="45" y="181" fill="#F4F6F8" font-size="31" font-weight="700">195</text></g>
 <g><rect x="244" y="112" width="204" height="86" rx="5" fill="#0F172A" stroke="#263449"/>
       <rect x="244" y="112" width="4" height="86" fill="#2563EB"/>
       <text x="261" y="140" fill="#94A3B8" font-size="10" letter-spacing="1">PULL REQUESTS</text>
-      <text x="261" y="181" fill="#2563EB" font-size="31" font-weight="700">199</text></g>
+      <text x="261" y="181" fill="#2563EB" font-size="31" font-weight="700">31</text></g>
 <g><rect x="460" y="112" width="204" height="86" rx="5" fill="#0F172A" stroke="#263449"/>
       <rect x="460" y="112" width="4" height="86" fill="#FACC15"/>
       <text x="477" y="140" fill="#94A3B8" font-size="10" letter-spacing="1">DAY STREAK</text>
@@ -36,11 +36,11 @@
       <rect x="205" y="293" width="208" height="9" rx="2" fill="#1E293B"/>
       <rect x="205" y="293" width="208" height="9" rx="2" fill="#F4F6F8"/>
       <text x="425" y="304" fill="#94A3B8" font-size="11">10 REPOS</text>
-<text x="70" y="332" fill="#E2E8F0" font-size="12">Python</text>
+<text x="70" y="332" fill="#E2E8F0" font-size="12">JavaScript</text>
       <rect x="205" y="321" width="208" height="9" rx="2" fill="#1E293B"/>
-      <rect x="205" y="321" width="62" height="9" rx="2" fill="#2563EB"/>
-      <text x="425" y="332" fill="#94A3B8" font-size="11">3 REPOS</text>
-<text x="70" y="360" fill="#E2E8F0" font-size="12">JavaScript</text>
+      <rect x="205" y="321" width="83" height="9" rx="2" fill="#2563EB"/>
+      <text x="425" y="332" fill="#94A3B8" font-size="11">4 REPOS</text>
+<text x="70" y="360" fill="#E2E8F0" font-size="12">Python</text>
       <rect x="205" y="349" width="208" height="9" rx="2" fill="#1E293B"/>
       <rect x="205" y="349" width="62" height="9" rx="2" fill="#FACC15"/>
       <text x="425" y="360" fill="#94A3B8" font-size="11">3 REPOS</text>
