@@ -1,113 +1,137 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="444" viewBox="0 0 1120 444" overflow="hidden" role="img" aria-labelledby="title desc">
-  <title id="title">GitHub Telemetry for arguspermono</title>
-  <desc id="desc">Repository KPIs, primary language allocation, and monthly contribution summary.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="518" viewBox="0 0 1120 518" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Statistics for arguspermono</title>
+  <desc id="desc">Key GitHub statistics, primary language allocation, and smooth 2026 monthly contribution area graph.</desc>
   <defs>
-    <clipPath id="left-panel-clip"><rect x="32" y="72" width="486" height="318"/></clipPath>
-    <clipPath id="right-panel-clip"><rect x="540" y="72" width="548" height="318"/></clipPath>
-    <clipPath id="metric-clip-0"><rect x="54" y="94" width="208" height="122"/></clipPath>
-<clipPath id="metric-clip-1"><rect x="288" y="94" width="208" height="122"/></clipPath>
-<clipPath id="metric-clip-2"><rect x="54" y="240" width="208" height="122"/></clipPath>
-<clipPath id="metric-clip-3"><rect x="288" y="240" width="208" height="122"/></clipPath>
+    <linearGradient id="contrib-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0.02"/>
+    </linearGradient>
   </defs>
 
-  <rect x="16" y="16" width="1088" height="412" rx="10" fill="#070B14" stroke="#263449"/>
+  <rect x="16" y="16" width="1088" height="486" rx="10" fill="#070B14" stroke="#263449"/>
   <path d="M26 16H1094V20H26z" fill="#2563EB"/>
 
   <g font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace">
-    <text x="36" y="48" fill="#FACC15" font-size="11.5" font-weight="700" letter-spacing="1.4">TELEMETRY</text>
-    <text x="1084" y="48" text-anchor="end" fill="#94A3B8" font-size="9.5">Public Repository Snapshot</text>
+    <text x="36" y="48" fill="#FACC15" font-size="11.5" font-weight="700" letter-spacing="1.4">STATISTICS</text>
+    <text x="1084" y="48" text-anchor="end" fill="#94A3B8" font-size="9.5">2026 Contribution Calendar</text>
   </g>
 
-  <g id="metrics-panel" clip-path="url(#left-panel-clip)" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace">
-    <rect x="32" y="72" width="486" height="318" rx="6" fill="#0F172A" stroke="#263449"/>
-    <g data-metric-box="48,88,220,134" clip-path="url(#metric-clip-0)">
-      <rect x="48" y="88" width="220" height="134" rx="5" fill="#070B14" stroke="#263449"/>
-      <rect x="48" y="88" width="3" height="134" rx="1" fill="#F4F6F8"/>
-      <text x="66" y="117" fill="#94A3B8" font-size="9.5" letter-spacing="0.8">REPOSITORIES</text>
-      <text x="66" y="164" fill="#F4F6F8" font-size="34" font-weight="700">29</text>
-      <text x="66" y="200" fill="#64748B" font-size="9">Owned public repos</text>
+  <g id="metrics-panel" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace">
+    <rect x="32" y="72" width="486" height="190" rx="6" fill="#0F172A" stroke="#263449"/>
+    <g>
+      <rect x="48" y="88" width="220" height="74" rx="5" fill="#070B14" stroke="#263449"/>
+      <rect x="48" y="88" width="3" height="74" rx="1" fill="#F4F6F8"/>
+      <text x="64" y="110" fill="#94A3B8" font-size="8.5" letter-spacing="0.8">2026 COMMITS</text>
+      <text x="64" y="138" fill="#F4F6F8" font-size="24" font-weight="700">195</text>
+      <text x="64" y="153" fill="#64748B" font-size="8">244 total contributions</text>
     </g>
-<g data-metric-box="282,88,220,134" clip-path="url(#metric-clip-1)">
-      <rect x="282" y="88" width="220" height="134" rx="5" fill="#070B14" stroke="#263449"/>
-      <rect x="282" y="88" width="3" height="134" rx="1" fill="#2563EB"/>
-      <text x="300" y="117" fill="#94A3B8" font-size="9.5" letter-spacing="0.8">PULL REQUESTS</text>
-      <text x="300" y="164" fill="#2563EB" font-size="34" font-weight="700">31</text>
-      <text x="300" y="200" fill="#64748B" font-size="9">Authored via GitHub</text>
+<g>
+      <rect x="282" y="88" width="220" height="74" rx="5" fill="#070B14" stroke="#263449"/>
+      <rect x="282" y="88" width="3" height="74" rx="1" fill="#2563EB"/>
+      <text x="298" y="110" fill="#94A3B8" font-size="8.5" letter-spacing="0.8">PULL REQUESTS</text>
+      <text x="298" y="138" fill="#2563EB" font-size="24" font-weight="700">31</text>
+      <text x="298" y="153" fill="#64748B" font-size="8">Authored via GitHub</text>
     </g>
-<g data-metric-box="48,234,220,134" clip-path="url(#metric-clip-2)">
-      <rect x="48" y="234" width="220" height="134" rx="5" fill="#070B14" stroke="#263449"/>
-      <rect x="48" y="234" width="3" height="134" rx="1" fill="#94A3B8"/>
-      <text x="66" y="263" fill="#94A3B8" font-size="9.5" letter-spacing="0.8">RECENT COMMITS</text>
-      <text x="66" y="310" fill="#94A3B8" font-size="34" font-weight="700">0</text>
-      <text x="66" y="346" fill="#64748B" font-size="9">GraphQL token needed</text>
+<g>
+      <rect x="48" y="174" width="220" height="74" rx="5" fill="#070B14" stroke="#263449"/>
+      <rect x="48" y="174" width="3" height="74" rx="1" fill="#F4F6F8"/>
+      <text x="64" y="196" fill="#94A3B8" font-size="8.5" letter-spacing="0.8">REPOSITORIES</text>
+      <text x="64" y="224" fill="#F4F6F8" font-size="24" font-weight="700">29</text>
+      <text x="64" y="239" fill="#64748B" font-size="8">Owned public repos</text>
     </g>
-<g data-metric-box="282,234,220,134" clip-path="url(#metric-clip-3)">
-      <rect x="282" y="234" width="220" height="134" rx="5" fill="#070B14" stroke="#263449"/>
-      <rect x="282" y="234" width="3" height="134" rx="1" fill="#FACC15"/>
-      <text x="300" y="263" fill="#94A3B8" font-size="9.5" letter-spacing="0.8">LANGUAGES</text>
-      <text x="300" y="310" fill="#FACC15" font-size="34" font-weight="700">9</text>
-      <text x="300" y="346" fill="#64748B" font-size="9">Primary repo stacks</text>
+<g>
+      <rect x="282" y="174" width="220" height="74" rx="5" fill="#070B14" stroke="#263449"/>
+      <rect x="282" y="174" width="3" height="74" rx="1" fill="#FACC15"/>
+      <text x="298" y="196" fill="#94A3B8" font-size="8.5" letter-spacing="0.8">LONGEST STREAK</text>
+      <text x="298" y="224" fill="#FACC15" font-size="24" font-weight="700">9d</text>
+      <text x="298" y="239" fill="#64748B" font-size="8">42 active days</text>
     </g>
   </g>
 
-  <g id="language-build-panel" clip-path="url(#right-panel-clip)" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace">
-    <rect x="540" y="72" width="548" height="318" rx="6" fill="#0F172A" stroke="#263449"/>
-    <text x="560" y="102" fill="#FACC15" font-size="10.5" font-weight="700" letter-spacing="1.2">LANGUAGE ALLOCATION</text>
-    <text x="1068" y="102" text-anchor="end" fill="#64748B" font-size="8.5">PUBLIC REPOS</text>
-    <text x="560" y="132" fill="#F4F6F8" font-size="10.5">C#</text>
-      <rect x="698" y="124" width="230" height="8" rx="2" fill="#1E293B"/>
-      <rect x="698" y="124" width="230" height="8" rx="2" fill="#2563EB"/>
-      <text x="1068" y="132" text-anchor="end" fill="#94A3B8" font-size="9.5">10 repos (43%)</text>
-<text x="560" y="156" fill="#F4F6F8" font-size="10.5">JavaScript</text>
-      <rect x="698" y="148" width="230" height="8" rx="2" fill="#1E293B"/>
-      <rect x="698" y="148" width="92" height="8" rx="2" fill="#FACC15"/>
-      <text x="1068" y="156" text-anchor="end" fill="#94A3B8" font-size="9.5">4 repos (17%)</text>
-<text x="560" y="180" fill="#F4F6F8" font-size="10.5">Python</text>
-      <rect x="698" y="172" width="230" height="8" rx="2" fill="#1E293B"/>
-      <rect x="698" y="172" width="69" height="8" rx="2" fill="#F4F6F8"/>
-      <text x="1068" y="180" text-anchor="end" fill="#94A3B8" font-size="9.5">3 repos (13%)</text>
-<text x="560" y="204" fill="#F4F6F8" font-size="10.5">C++</text>
-      <rect x="698" y="196" width="230" height="8" rx="2" fill="#1E293B"/>
-      <rect x="698" y="196" width="23" height="8" rx="2" fill="#EF4444"/>
-      <text x="1068" y="204" text-anchor="end" fill="#94A3B8" font-size="9.5">1 repo (4%)</text>
-<text x="560" y="228" fill="#F4F6F8" font-size="10.5">Dart</text>
-      <rect x="698" y="220" width="230" height="8" rx="2" fill="#1E293B"/>
-      <rect x="698" y="220" width="23" height="8" rx="2" fill="#2563EB"/>
-      <text x="1068" y="228" text-anchor="end" fill="#94A3B8" font-size="9.5">1 repo (4%)</text>
-
-    <path d="M560 256H1068" stroke="#263449"/>
-    <text x="560" y="280" fill="#FACC15" font-size="10.5" font-weight="700" letter-spacing="1.2">MONTHLY ACTIVITY</text>
-    <text x="1068" y="280" text-anchor="end" fill="#64748B" font-size="8.5">AWAITING CALENDAR TOKEN</text>
-    <rect x="564" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="576" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Jan</text>
-<rect x="606" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="618" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Feb</text>
-<rect x="648" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="660" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Mar</text>
-<rect x="690" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="702" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Apr</text>
-<rect x="732" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="744" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">May</text>
-<rect x="774" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="786" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Jun</text>
-<rect x="816" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="828" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Jul</text>
-<rect x="858" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="870" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Aug</text>
-<rect x="900" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="912" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Sep</text>
-<rect x="942" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="954" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Oct</text>
-<rect x="984" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="996" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Nov</text>
-<rect x="1026" y="348" width="24" height="4" rx="2" fill="#1E293B"/>
-    <text x="1038" y="368" text-anchor="middle" fill="#64748B" font-size="8.5">Dec</text>
+  <g id="language-panel" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace">
+    <rect x="540" y="72" width="548" height="190" rx="6" fill="#0F172A" stroke="#263449"/>
+    <text x="560" y="99" fill="#FACC15" font-size="10.5" font-weight="700" letter-spacing="1.2">LANGUAGE ALLOCATION</text>
+    <text x="1068" y="99" text-anchor="end" fill="#64748B" font-size="8.5">PUBLIC REPOS</text>
+    <text x="560" y="128" fill="#F4F6F8" font-size="10.5">C#</text>
+      <rect x="698" y="120" width="230" height="8" rx="2" fill="#1E293B"/>
+      <rect x="698" y="120" width="230" height="8" rx="2" fill="#2563EB"/>
+      <text x="1068" y="128" text-anchor="end" fill="#94A3B8" font-size="9.5">10 repos (43%)</text>
+<text x="560" y="152" fill="#F4F6F8" font-size="10.5">JavaScript</text>
+      <rect x="698" y="144" width="230" height="8" rx="2" fill="#1E293B"/>
+      <rect x="698" y="144" width="92" height="8" rx="2" fill="#FACC15"/>
+      <text x="1068" y="152" text-anchor="end" fill="#94A3B8" font-size="9.5">4 repos (17%)</text>
+<text x="560" y="176" fill="#F4F6F8" font-size="10.5">Python</text>
+      <rect x="698" y="168" width="230" height="8" rx="2" fill="#1E293B"/>
+      <rect x="698" y="168" width="69" height="8" rx="2" fill="#F4F6F8"/>
+      <text x="1068" y="176" text-anchor="end" fill="#94A3B8" font-size="9.5">3 repos (13%)</text>
+<text x="560" y="200" fill="#F4F6F8" font-size="10.5">C++</text>
+      <rect x="698" y="192" width="230" height="8" rx="2" fill="#1E293B"/>
+      <rect x="698" y="192" width="23" height="8" rx="2" fill="#EF4444"/>
+      <text x="1068" y="200" text-anchor="end" fill="#94A3B8" font-size="9.5">1 repo (4%)</text>
+<text x="560" y="224" fill="#F4F6F8" font-size="10.5">Dart</text>
+      <rect x="698" y="216" width="230" height="8" rx="2" fill="#1E293B"/>
+      <rect x="698" y="216" width="23" height="8" rx="2" fill="#2563EB"/>
+      <text x="1068" y="224" text-anchor="end" fill="#94A3B8" font-size="9.5">1 repo (4%)</text>
   </g>
 
-  <path d="M32 406H1088" stroke="#263449"/>
+  <g id="contribution-graph" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace">
+    <rect x="32" y="278" width="1056" height="192" rx="6" fill="#0F172A" stroke="#263449"/>
+    <text x="52" y="304" fill="#FACC15" font-size="10.5" font-weight="700" letter-spacing="1.2">2026 CONTRIBUTION GRAPH</text>
+    <text x="1068" y="304" text-anchor="end" fill="#64748B" font-size="8.5">244 contributions across 42 active days</text>
+    <line x1="72" y1="434.0" x2="1054" y2="434.0" stroke="#1E293B" stroke-dasharray="none"/>
+    <text x="62" y="437.0" text-anchor="end" fill="#64748B" font-size="8.5">0</text>
+    <line x1="72" y1="407.0" x2="1054" y2="407.0" stroke="#1E293B" stroke-dasharray="4 4"/>
+    <text x="62" y="410.0" text-anchor="end" fill="#64748B" font-size="8.5">17</text>
+    <line x1="72" y1="380.0" x2="1054" y2="380.0" stroke="#1E293B" stroke-dasharray="4 4"/>
+    <text x="62" y="383.0" text-anchor="end" fill="#64748B" font-size="8.5">33</text>
+    <line x1="72" y1="353.0" x2="1054" y2="353.0" stroke="#1E293B" stroke-dasharray="4 4"/>
+    <text x="62" y="356.0" text-anchor="end" fill="#64748B" font-size="8.5">50</text>
+    <line x1="72" y1="326.0" x2="1054" y2="326.0" stroke="#1E293B" stroke-dasharray="4 4"/>
+    <text x="62" y="329.0" text-anchor="end" fill="#64748B" font-size="8.5">66</text>
+    <path d="M 72.0 434.0 C 116.6 434.0, 116.6 434.0, 161.3 434.0 C 205.9 434.0, 205.9 425.8, 250.5 425.8 C 295.2 425.8, 295.2 422.5, 339.8 422.5 C 384.5 422.5, 384.5 365.3, 429.1 365.3 C 473.7 365.3, 473.7 326.0, 518.4 326.0 C 563.0 326.0, 563.0 434.0, 607.6 434.0 C 652.3 434.0, 652.3 430.7, 696.9 430.7 C 741.5 430.7, 741.5 327.6, 786.2 327.6 C 830.8 327.6, 830.8 424.2, 875.5 424.2 C 920.1 424.2, 920.1 402.9, 964.7 402.9 C 1009.4 402.9, 1009.4 381.6, 1054.0 381.6 L 1054.0 434.0 L 72.0 434.0 Z" fill="url(#contrib-fill)"/>
+    <path d="M 72.0 434.0 C 116.6 434.0, 116.6 434.0, 161.3 434.0 C 205.9 434.0, 205.9 425.8, 250.5 425.8 C 295.2 425.8, 295.2 422.5, 339.8 422.5 C 384.5 422.5, 384.5 365.3, 429.1 365.3 C 473.7 365.3, 473.7 326.0, 518.4 326.0 C 563.0 326.0, 563.0 434.0, 607.6 434.0 C 652.3 434.0, 652.3 430.7, 696.9 430.7 C 741.5 430.7, 741.5 327.6, 786.2 327.6 C 830.8 327.6, 830.8 424.2, 875.5 424.2 C 920.1 424.2, 920.1 402.9, 964.7 402.9 C 1009.4 402.9, 1009.4 381.6, 1054.0 381.6" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="72.0" cy="434.0" r="2.5" fill="#1E293B" stroke="#070B14" stroke-width="1.5"/>
+    
+    <text x="72.0" y="452" text-anchor="middle" fill="#64748B" font-size="9">Jan</text>
+    <circle cx="161.3" cy="434.0" r="2.5" fill="#1E293B" stroke="#070B14" stroke-width="1.5"/>
+    
+    <text x="161.3" y="452" text-anchor="middle" fill="#64748B" font-size="9">Feb</text>
+    <circle cx="250.5" cy="425.8" r="3.8" fill="#2563EB" stroke="#070B14" stroke-width="1.5"/>
+    
+    <text x="250.5" y="452" text-anchor="middle" fill="#64748B" font-size="9">Mar</text>
+    <circle cx="339.8" cy="422.5" r="3.8" fill="#2563EB" stroke="#070B14" stroke-width="1.5"/>
+    
+    <text x="339.8" y="452" text-anchor="middle" fill="#64748B" font-size="9">Apr</text>
+    <circle cx="429.1" cy="365.3" r="3.8" fill="#EF4444" stroke="#070B14" stroke-width="1.5"/>
+    <text x="429.1" y="355.3" text-anchor="middle" fill="#F4F6F8" font-size="8.5" font-weight="700">42</text>
+    <text x="429.1" y="452" text-anchor="middle" fill="#64748B" font-size="9">May</text>
+    <circle cx="518.4" cy="326.0" r="3.8" fill="#EF4444" stroke="#070B14" stroke-width="1.5"/>
+    <text x="518.4" y="316.0" text-anchor="middle" fill="#F4F6F8" font-size="8.5" font-weight="700">66</text>
+    <text x="518.4" y="452" text-anchor="middle" fill="#64748B" font-size="9">Jun</text>
+    <circle cx="607.6" cy="434.0" r="2.5" fill="#1E293B" stroke="#070B14" stroke-width="1.5"/>
+    
+    <text x="607.6" y="452" text-anchor="middle" fill="#64748B" font-size="9">Jul</text>
+    <circle cx="696.9" cy="430.7" r="3.8" fill="#2563EB" stroke="#070B14" stroke-width="1.5"/>
+    
+    <text x="696.9" y="452" text-anchor="middle" fill="#64748B" font-size="9">Aug</text>
+    <circle cx="786.2" cy="327.6" r="3.8" fill="#EF4444" stroke="#070B14" stroke-width="1.5"/>
+    <text x="786.2" y="317.6" text-anchor="middle" fill="#F4F6F8" font-size="8.5" font-weight="700">65</text>
+    <text x="786.2" y="452" text-anchor="middle" fill="#64748B" font-size="9">Sep</text>
+    <circle cx="875.5" cy="424.2" r="3.8" fill="#2563EB" stroke="#070B14" stroke-width="1.5"/>
+    
+    <text x="875.5" y="452" text-anchor="middle" fill="#64748B" font-size="9">Oct</text>
+    <circle cx="964.7" cy="402.9" r="3.8" fill="#2563EB" stroke="#070B14" stroke-width="1.5"/>
+    <text x="964.7" y="392.9" text-anchor="middle" fill="#F4F6F8" font-size="8.5" font-weight="700">19</text>
+    <text x="964.7" y="452" text-anchor="middle" fill="#64748B" font-size="9">Nov</text>
+    <circle cx="1054.0" cy="381.6" r="3.8" fill="#EF4444" stroke="#070B14" stroke-width="1.5"/>
+    <text x="1054.0" y="371.6" text-anchor="middle" fill="#F4F6F8" font-size="8.5" font-weight="700">32</text>
+    <text x="1054.0" y="452" text-anchor="middle" fill="#64748B" font-size="9">Dec</text>
+  </g>
+
+  <path d="M32 482H1088" stroke="#263449"/>
   <g font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace">
-    <text x="36" y="421" fill="#64748B" font-size="8.5">Source GitHub REST API</text>
-    <text x="1084" y="421" text-anchor="end" fill="#64748B" font-size="8.5">arguspermono · PENS Surabaya</text>
+    <text x="36" y="495" fill="#64748B" font-size="8.5">Source GitHub GraphQL and REST</text>
+    <text x="1084" y="495" text-anchor="end" fill="#64748B" font-size="8.5">arguspermono · PENS Surabaya</text>
   </g>
 </svg>

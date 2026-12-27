@@ -18,22 +18,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Generate Gundam profile telemetry
+      - name: Generate Gundam profile SVGs
         env:
           GH_USER: arguspermono
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/generate-gundam-svg.mjs
-
-      - name: Install Playwright and Chromium
-        run: |
-          npm i --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
-
-      - name: Render 3D contribution snapshot
-        run: node scripts/render-3d-png.mjs
 
       - name: Commit updated assets
         run: |

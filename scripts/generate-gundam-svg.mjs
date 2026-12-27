@@ -24,6 +24,29 @@ const FONT_STACK = "'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace";
 const ACCENT_CYCLE = [PALETTE.blue, PALETTE.yellow, PALETTE.white, PALETTE.red];
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+const STACK_GROUPS = [
+  {
+    label: "WEB AND APP",
+    color: PALETTE.blue,
+    items: ["PHP", "Laravel", "Python", "FastAPI", "React", "Vue", "Tailwind", "Flutter"],
+  },
+  {
+    label: "DATA AND AI",
+    color: PALETTE.yellow,
+    items: ["MySQL", "PostgreSQL", "Supabase", "OpenCV", "TensorFlow", "PyTorch"],
+  },
+  {
+    label: "GAME AND 3D",
+    color: PALETTE.white,
+    items: ["Unity", "C#", "C++", "Blender", "WebAR"],
+  },
+  {
+    label: "IOT AND CLOUD",
+    color: PALETTE.red,
+    items: ["Arduino", "ESP32", "Docker", "Cloud Run", "Vertex AI", "Git"],
+  },
+];
+
 const headers = {
   Accept: "application/vnd.github+json",
   "User-Agent": "arguspermono-gundam-profile",
@@ -45,20 +68,31 @@ function escapeXml(value) {
   });
 }
 
-function currentStreak(days) {
-  const activeDates = new Set(days.filter((day) => day.contributionCount > 0).map((day) => day.date));
+function computeStreaks(days) {
+  const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  let longest = 0;
+  let running = 0;
+  let activeDays = 0;
+  for (const day of sorted) {
+    if (day.contributionCount > 0) {
+      running += 1;
+      activeDays += 1;
+      if (running > longest) longest = running;
+    } else {
+      running = 0;
+    }
+  }
+  const activeDates = new Set(sorted.filter((d) => d.contributionCount > 0).map((d) => d.date));
   const cursor = new Date(`${generatedAt.toISOString().slice(0, 10)}T00:00:00Z`);
   if (!activeDates.has(cursor.toISOString().slice(0, 10))) {
     cursor.setUTCDate(cursor.getUTCDate() - 1);
-    if (!activeDates.has(cursor.toISOString().slice(0, 10))) return 0;
   }
-
-  let streak = 0;
+  let current = 0;
   while (activeDates.has(cursor.toISOString().slice(0, 10))) {
-    streak += 1;
+    current += 1;
     cursor.setUTCDate(cursor.getUTCDate() - 1);
   }
-  return streak;
+  return { current, longest, activeDays };
 }
 
 function monthTotals(days) {
@@ -70,21 +104,73 @@ function monthTotals(days) {
   return totals;
 }
 
+function loadAsciiPortrait() {
+  const asciiPath = path.resolve("assets/avatar-ascii.json");
+  if (!fs.existsSync(asciiPath)) return null;
+  return JSON.parse(fs.readFileSync(asciiPath, "utf8"));
+}
+
+function renderAsciiSvg(ascii, boxX, boxY, boxW, boxH) {
+  if (!ascii?.asciiRows?.length) {
+    return `<text x="${boxX + boxW / 2}" y="${boxY + boxH / 2}" text-anchor="middle" fill="${PALETTE.muted}" font-size="10">Run avatar ASCII script</text>`;
+  }
+  const shadeColors = [
+    "#0F172A",
+    "#1E3A8A",
+    PALETTE.blue,
+    "#60A5FA",
+    PALETTE.meta,
+    PALETTE.white,
+  ];
+  const { cols, rows, asciiRows, shadeRows } = ascii;
+  const charW = 6.2;
+  const lineH = 8.4;
+  const artW = cols * charW;
+  const artH = rows * lineH;
+  const startX = boxX + (boxW - artW) / 2;
+  const startY = boxY + (boxH - artH) / 2 + 7;
+
+  const lines = asciiRows.map((row, y) => {
+    const shades = shadeRows[y] || [];
+    let spans = "";
+    let runColor = null;
+    let runText = "";
+    const flush = () => {
+      if (!runText) return;
+      spans += `<tspan fill="${runColor}">${escapeXml(runText)}</tspan>`;
+      runText = "";
+    };
+    for (let x = 0; x < row.length; x += 1) {
+      const ch = row[x];
+      const bucket = Math.max(0, Math.min(shadeColors.length - 1, shades[x] ?? 0));
+      const color = ch === " " ? shadeColors[0] : shadeColors[bucket];
+      if (color !== runColor) {
+        flush();
+        runColor = color;
+      }
+      runText += ch;
+    }
+    flush();
+    return `<text x="${startX.toFixed(1)}" y="${(startY + y * lineH).toFixed(1)}" font-size="7.6" xml:space="preserve" textLength="${artW.toFixed(1)}" lengthAdjust="spacing">${spans}</text>`;
+  });
+  return lines.join("\n    ");
+}
+
 function buildHero(user) {
   const handle = escapeXml(user.login);
   const tickerText = "PYTHON  ✦  FASTAPI  ✦  UNITY  ✦  C#  ✦  REACT  ✦  VUE  ✦  FLUTTER  ✦  OPENCV  ✦  ESP32";
+  const ascii = loadAsciiPortrait();
+  const asciiMarkup = renderAsciiSvg(ascii, 766, 76, 304, 232);
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">Arya Bagus Permono Profile</title>
-  <desc id="desc">Editorial pilot dossier for Arya Bagus Permono with Surabaya availability, Gundam RX 78 emblem, and discipline strip.</desc>
+  <desc id="desc">Editorial pilot dossier for Arya Bagus Permono with ASCII avatar portrait from GitHub, Surabaya availability, and discipline strip.</desc>
   <defs>
     <clipPath id="header-bounds"><rect x="32" y="18" width="1056" height="38"/></clipPath>
     <clipPath id="copy-bounds"><rect x="32" y="64" width="688" height="278"/></clipPath>
-    <clipPath id="emblem-bounds"><rect x="756" y="64" width="332" height="278"/></clipPath>
+    <clipPath id="portrait-bounds"><rect x="758" y="72" width="320" height="240"/></clipPath>
     <clipPath id="ticker-bounds"><rect x="32" y="352" width="1056" height="68"/></clipPath>
-    <pattern id="emblem-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <path d="M20 0H0V20" fill="none" stroke="#1E293B" stroke-width="0.75"/>
-    </pattern>
   </defs>
 
   <rect x="16" y="16" width="1088" height="408" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
@@ -118,39 +204,13 @@ function buildHero(user) {
     <text x="694" y="321" text-anchor="end" fill="${PALETTE.meta}" font-size="10">Backend · Full Stack · Unity · AI and IoT</text>
   </g>
 
-  <g id="emblem-column" clip-path="url(#emblem-bounds)" font-family="${FONT_STACK}">
-    <rect x="772" y="76" width="300" height="232" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
-    <rect x="773" y="77" width="298" height="230" rx="5" fill="url(#emblem-grid)" opacity="0.65"/>
-    <path d="M772 90V76H786M1058 76H1072V90M772 294V308H786M1058 308H1072V294" fill="none" stroke="${PALETTE.yellow}" stroke-width="1.5"/>
-
-    <g id="mecha" transform="translate(842 96)" stroke-linejoin="round" stroke-linecap="round">
-      <!-- Neck / collar frame -->
-      <path d="M52 178L36 196H124L108 178Z" fill="${PALETTE.blue}" fill-opacity="0.28" stroke="${PALETTE.blue}" stroke-width="1.8"/>
-      <!-- Side cheek armor & vulcan vents -->
-      <path d="M36 96L26 122L38 156L54 176H106L122 156L134 122L124 96" fill="#0B1324" stroke="${PALETTE.blue}" stroke-width="1.8"/>
-      <!-- Helmet outer crown (Armor White) -->
-      <path d="M40 94L44 58L66 42H94L116 58L120 94L112 108H48Z" fill="${PALETTE.bg}" stroke="${PALETTE.white}" stroke-width="2"/>
-      <!-- Center forehead crest ridge -->
-      <path d="M72 34H88L92 86H68Z" fill="${PALETTE.panel}" stroke="${PALETTE.white}" stroke-width="1.6"/>
-      <!-- Forehead main camera -->
-      <rect x="75" y="42" width="10" height="14" rx="1.5" fill="${PALETTE.blue}"/>
-      <!-- Visor recess & glowing dual eyes -->
-      <path d="M46 106H114L108 124H52Z" fill="${PALETTE.bg}" stroke="${PALETTE.blue}" stroke-width="1.5"/>
-      <path d="M56 114L72 118M104 114L88 118" stroke="${PALETTE.yellow}" stroke-width="3.2"/>
-      <!-- Faceplate & breathing vents -->
-      <path d="M54 124H106L98 164H62Z" fill="${PALETTE.white}" fill-opacity="0.1" stroke="${PALETTE.white}" stroke-width="1.8"/>
-      <path d="M68 140H92M70 150H90" stroke="${PALETTE.blue}" stroke-width="1.6"/>
-      <!-- Chin guard (Signal Red) -->
-      <path d="M70 162H90L87 178H73Z" fill="${PALETTE.red}" stroke="${PALETTE.red}" stroke-width="1.4"/>
-      <!-- Iconic V-Fin crest (V-Fin Yellow) -->
-      <path d="M80 86L10 38L16 32L80 72L144 32L150 38L80 86Z" fill="${PALETTE.yellow}" stroke="${PALETTE.yellow}" stroke-width="1.5"/>
-      <!-- Center red forehead jewel -->
-      <path d="M80 62L90 80L80 94L70 80Z" fill="${PALETTE.red}" stroke="${PALETTE.white}" stroke-width="1.2"/>
-      <!-- Side ear antenna accents -->
-      <path d="M26 118H36M124 118H134" stroke="${PALETTE.blue}" stroke-width="2.4"/>
+  <g id="portrait-column" font-family="${FONT_STACK}">
+    <rect x="762" y="74" width="312" height="236" rx="6" fill="#05080F" stroke="${PALETTE.border}"/>
+    <path d="M762 88V74H776M1060 74H1074V88M762 296V310H776M1060 310H1074V296" fill="none" stroke="${PALETTE.yellow}" stroke-width="1.5"/>
+    <g clip-path="url(#portrait-bounds)">
+    ${asciiMarkup}
     </g>
-
-    <text x="922" y="328" text-anchor="middle" fill="${PALETTE.label}" font-size="9.5" letter-spacing="1.4">RX 78 SYSTEMS EMBLEM</text>
+    <text x="918" y="328" text-anchor="middle" fill="${PALETTE.label}" font-size="9.5" letter-spacing="1.2">GITHUB AVATAR ASCII</text>
   </g>
 
   <path d="M16 352H1104V414A10 10 0 0 1 1094 424H26A10 10 0 0 1 16 414Z" fill="${PALETTE.yellow}"/>
@@ -161,7 +221,59 @@ function buildHero(user) {
 `;
 }
 
-function buildStats({ user, repos, stars, pullRequests, commits, streak, days, dataSource }) {
+function buildStack() {
+  const rows = STACK_GROUPS.map((group, rowIndex) => {
+    const y = 78 + rowIndex * 38;
+    let cursorX = 204;
+    const chips = group.items.map((item) => {
+      const chipW = Math.max(58, Math.round(item.length * 7.8 + 26));
+      const chip = `<g>
+      <rect x="${cursorX}" y="${y}" width="${chipW}" height="26" rx="4" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+      <rect x="${cursorX + 9}" y="${y + 10}" width="6" height="6" rx="1" fill="${group.color}"/>
+      <text x="${cursorX + 21}" y="${y + 17}" fill="${PALETTE.white}" font-size="10">${escapeXml(item)}</text>
+    </g>`;
+      cursorX += chipW + 10;
+      return chip;
+    }).join("\n    ");
+
+    return `<text x="44" y="${y + 17}" fill="${group.color}" font-size="10" font-weight="700" letter-spacing="1">${escapeXml(group.label)}</text>
+    ${chips}`;
+  }).join("\n  ");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="248" viewBox="0 0 1120 248" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Tech Stack Matrix</title>
+  <desc id="desc">Grouped technologies across web, backend, data, AI, game development, 3D, IoT, and cloud.</desc>
+
+  <rect x="16" y="16" width="1088" height="216" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+  <path d="M26 16H1094V20H26z" fill="${PALETTE.blue}"/>
+
+  <g font-family="${FONT_STACK}">
+    <text x="44" y="48" fill="${PALETTE.yellow}" font-size="11.5" font-weight="700" letter-spacing="1.4">TECH STACK</text>
+    <text x="1076" y="48" text-anchor="end" fill="${PALETTE.label}" font-size="9.5">Core Tools and Platforms</text>
+    <path d="M44 60H1076" stroke="${PALETTE.border}"/>
+    ${rows}
+  </g>
+</svg>
+`;
+}
+
+function buildSmoothAreaPath(points, baselineY) {
+  if (!points.length) return { line: "", area: "" };
+  let line = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    const cx = ((p0.x + p1.x) / 2).toFixed(1);
+    line += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+  }
+  const last = points[points.length - 1];
+  const first = points[0];
+  const area = `${line} L ${last.x.toFixed(1)} ${baselineY.toFixed(1)} L ${first.x.toFixed(1)} ${baselineY.toFixed(1)} Z`;
+  return { line, area };
+}
+
+function buildStats({ user, repos, stars, pullRequests, commits, days, dataSource }) {
   const languages = new Map();
   for (const repo of repos) {
     if (repo.language) languages.set(repo.language, (languages.get(repo.language) || 0) + 1);
@@ -172,7 +284,7 @@ function buildStats({ user, repos, stars, pullRequests, commits, streak, days, d
 
   const languageRows = rankedLanguages.length
     ? rankedLanguages.map(([language, count], index) => {
-      const y = 132 + index * 24;
+      const y = 128 + index * 24;
       const barWidth = Math.max(6, Math.round((count / maxLanguageCount) * 230));
       const share = Math.round((count / totalTaggedRepos) * 100);
       return `<text x="560" y="${y}" fill="${PALETTE.white}" font-size="10.5">${escapeXml(language.slice(0, 14))}</text>
@@ -180,53 +292,84 @@ function buildStats({ user, repos, stars, pullRequests, commits, streak, days, d
       <rect x="698" y="${y - 8}" width="${barWidth}" height="8" rx="2" fill="${ACCENT_CYCLE[index % ACCENT_CYCLE.length]}"/>
       <text x="1068" y="${y}" text-anchor="end" fill="${PALETTE.label}" font-size="9.5">${count} repo${count === 1 ? "" : "s"} (${share}%)</text>`;
     }).join("\n")
-    : `<text x="560" y="132" fill="${PALETTE.label}" font-size="10">No public language metadata</text>`;
+    : `<text x="560" y="128" fill="${PALETTE.label}" font-size="10">No public language metadata</text>`;
 
   const monthly = monthTotals(days);
   const maxMonth = Math.max(1, ...monthly);
-  const hasCalendarActivity = monthly.some((count) => count > 0);
-  const monthBars = monthly.map((count, index) => {
-    const slotWidth = 42;
-    const barWidth = 24;
-    const x = 564 + index * slotWidth;
-    const chartBottom = 352;
-    const barHeight = count === 0 ? 4 : Math.max(8, Math.round((count / maxMonth) * 58));
-    const fill = count === 0 ? PALETTE.track : (count >= maxMonth * 0.7 ? PALETTE.red : count >= maxMonth * 0.4 ? PALETTE.yellow : PALETTE.blue);
-    return `<rect x="${x}" y="${chartBottom - barHeight}" width="${barWidth}" height="${barHeight}" rx="2" fill="${fill}"/>
-    <text x="${x + barWidth / 2}" y="${chartBottom + 16}" text-anchor="middle" fill="${PALETTE.muted}" font-size="8.5">${MONTH_LABELS[index]}</text>`;
-  }).join("\n");
-
+  const totalYearContributions = monthly.reduce((sum, value) => sum + value, 0);
+  const { current: streak, longest: longestStreak, activeDays } = computeStreaks(days);
   const isCalendar = dataSource === "github-contribution-calendar";
-  const fourthCard = stars > 0
-    ? { label: "STARS", value: stars, note: "Across public repos", color: PALETTE.red }
-    : { label: "LANGUAGES", value: languages.size, note: "Primary repo stacks", color: PALETTE.yellow };
 
   const metrics = [
-    { label: "REPOSITORIES", value: repos.length, note: "Owned public repos", color: PALETTE.white },
-    { label: "PULL REQUESTS", value: pullRequests, note: "Authored via GitHub", color: PALETTE.blue },
     {
       label: isCalendar ? `${year} COMMITS` : "RECENT COMMITS",
       value: commits,
-      note: isCalendar ? "Contribution calendar" : (commits > 0 ? "Public push events" : "GraphQL token needed"),
+      note: isCalendar ? `${totalYearContributions} total contributions` : "Public push events",
       color: commits > 0 ? PALETTE.white : PALETTE.label,
     },
-    fourthCard,
+    {
+      label: "PULL REQUESTS",
+      value: pullRequests,
+      note: "Authored via GitHub",
+      color: PALETTE.blue,
+    },
+    {
+      label: "REPOSITORIES",
+      value: repos.length,
+      note: "Owned public repos",
+      color: PALETTE.white,
+    },
+    longestStreak > 1
+      ? { label: "LONGEST STREAK", value: `${longestStreak}d`, note: `${activeDays} active days`, color: PALETTE.yellow }
+      : { label: "LANGUAGES", value: languages.size, note: "Primary repo stacks", color: PALETTE.yellow },
   ];
 
-  const metricClipPaths = [];
   const metricCards = metrics.map((metric, index) => {
     const x = 48 + (index % 2) * 234;
-    const y = 88 + Math.floor(index / 2) * 146;
-    const clipId = `metric-clip-${index}`;
-    metricClipPaths.push(`<clipPath id="${clipId}"><rect x="${x + 6}" y="${y + 6}" width="208" height="122"/></clipPath>`);
-    return `<g data-metric-box="${x},${y},220,134" clip-path="url(#${clipId})">
-      <rect x="${x}" y="${y}" width="220" height="134" rx="5" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
-      <rect x="${x}" y="${y}" width="3" height="134" rx="1" fill="${metric.color}"/>
-      <text x="${x + 18}" y="${y + 29}" fill="${PALETTE.label}" font-size="9.5" letter-spacing="0.8">${escapeXml(metric.label)}</text>
-      <text x="${x + 18}" y="${y + 76}" fill="${metric.color}" font-size="34" font-weight="700">${escapeXml(metric.value)}</text>
-      <text x="${x + 18}" y="${y + 112}" fill="${PALETTE.muted}" font-size="9">${escapeXml(metric.note)}</text>
+    const y = 88 + Math.floor(index / 2) * 86;
+    return `<g>
+      <rect x="${x}" y="${y}" width="220" height="74" rx="5" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+      <rect x="${x}" y="${y}" width="3" height="74" rx="1" fill="${metric.color}"/>
+      <text x="${x + 16}" y="${y + 22}" fill="${PALETTE.label}" font-size="8.5" letter-spacing="0.8">${escapeXml(metric.label)}</text>
+      <text x="${x + 16}" y="${y + 50}" fill="${metric.color}" font-size="24" font-weight="700">${escapeXml(metric.value)}</text>
+      <text x="${x + 16}" y="${y + 65}" fill="${PALETTE.muted}" font-size="8">${escapeXml(metric.note)}</text>
     </g>`;
   }).join("\n");
+
+  // Smooth contribution area chart (bottom full-width panel)
+  const chartLeft = 72;
+  const chartRight = 1054;
+  const chartTop = 326;
+  const chartBottom = 434;
+  const chartH = chartBottom - chartTop;
+  const stepX = (chartRight - chartLeft) / 11;
+
+  const gridLevels = [0, 0.25, 0.5, 0.75, 1];
+  const gridLines = gridLevels.map((level) => {
+    const y = chartBottom - level * chartH;
+    const val = Math.round(level * maxMonth);
+    return `<line x1="${chartLeft}" y1="${y.toFixed(1)}" x2="${chartRight}" y2="${y.toFixed(1)}" stroke="${PALETTE.track}" stroke-dasharray="${level === 0 ? "none" : "4 4"}"/>
+    <text x="${chartLeft - 10}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${val}</text>`;
+  }).join("\n    ");
+
+  const points = monthly.map((count, index) => ({
+    x: chartLeft + index * stepX,
+    y: chartBottom - (count / maxMonth) * chartH,
+    count,
+    label: MONTH_LABELS[index],
+  }));
+  const { line, area } = buildSmoothAreaPath(points, chartBottom);
+
+  const dots = points.map((pt) => {
+    const isPeak = pt.count > 0 && pt.count >= maxMonth * 0.45;
+    const fill = pt.count === 0 ? PALETTE.track : (isPeak ? PALETTE.red : PALETTE.blue);
+    const labelText = isPeak || pt.count >= 15
+      ? `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 10).toFixed(1)}" text-anchor="middle" fill="${PALETTE.white}" font-size="8.5" font-weight="700">${pt.count}</text>`
+      : "";
+    return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${pt.count === 0 ? 2.5 : 3.8}" fill="${fill}" stroke="${PALETTE.bg}" stroke-width="1.5"/>
+    ${labelText}
+    <text x="${pt.x.toFixed(1)}" y="${chartBottom + 18}" text-anchor="middle" fill="${PALETTE.muted}" font-size="9">${pt.label}</text>`;
+  }).join("\n    ");
 
   const scopeParts = [
     isCalendar ? `${year} Contribution Calendar` : "Public Repository Snapshot",
@@ -242,6 +385,8 @@ function buildStats({ user, repos, stars, pullRequests, commits, streak, days, d
     commits,
     pullRequests,
     streak,
+    longestStreak,
+    activeDays,
     publicRepos: repos.length,
     stars,
     languageCount: languages.size,
@@ -251,44 +396,50 @@ function buildStats({ user, repos, stars, pullRequests, commits, streak, days, d
   };
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="444" viewBox="0 0 1120 444" overflow="hidden" role="img" aria-labelledby="title desc">
-  <title id="title">GitHub Telemetry for ${escapeXml(user.login)}</title>
-  <desc id="desc">Repository KPIs, primary language allocation, and monthly contribution summary.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="518" viewBox="0 0 1120 518" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Statistics for ${escapeXml(user.login)}</title>
+  <desc id="desc">Key GitHub statistics, primary language allocation, and smooth 2026 monthly contribution area graph.</desc>
   <defs>
-    <clipPath id="left-panel-clip"><rect x="32" y="72" width="486" height="318"/></clipPath>
-    <clipPath id="right-panel-clip"><rect x="540" y="72" width="548" height="318"/></clipPath>
-    ${metricClipPaths.join("\n")}
+    <linearGradient id="contrib-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${PALETTE.red}" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="${PALETTE.red}" stop-opacity="0.02"/>
+    </linearGradient>
   </defs>
 
-  <rect x="16" y="16" width="1088" height="412" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+  <rect x="16" y="16" width="1088" height="486" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
   <path d="M26 16H1094V20H26z" fill="${PALETTE.blue}"/>
 
   <g font-family="${FONT_STACK}">
-    <text x="36" y="48" fill="${PALETTE.yellow}" font-size="11.5" font-weight="700" letter-spacing="1.4">TELEMETRY</text>
+    <text x="36" y="48" fill="${PALETTE.yellow}" font-size="11.5" font-weight="700" letter-spacing="1.4">STATISTICS</text>
     <text x="1084" y="48" text-anchor="end" fill="${PALETTE.label}" font-size="9.5">${escapeXml(scope)}</text>
   </g>
 
-  <g id="metrics-panel" clip-path="url(#left-panel-clip)" font-family="${FONT_STACK}">
-    <rect x="32" y="72" width="486" height="318" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+  <g id="metrics-panel" font-family="${FONT_STACK}">
+    <rect x="32" y="72" width="486" height="190" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
     ${metricCards}
   </g>
 
-  <g id="language-build-panel" clip-path="url(#right-panel-clip)" font-family="${FONT_STACK}">
-    <rect x="540" y="72" width="548" height="318" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
-    <text x="560" y="102" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1.2">LANGUAGE ALLOCATION</text>
-    <text x="1068" y="102" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">PUBLIC REPOS</text>
+  <g id="language-panel" font-family="${FONT_STACK}">
+    <rect x="540" y="72" width="548" height="190" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    <text x="560" y="99" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1.2">LANGUAGE ALLOCATION</text>
+    <text x="1068" y="99" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">PUBLIC REPOS</text>
     ${languageRows}
-
-    <path d="M560 256H1068" stroke="${PALETTE.border}"/>
-    <text x="560" y="280" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1.2">MONTHLY ACTIVITY</text>
-    <text x="1068" y="280" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${hasCalendarActivity ? `${year} COMMITS` : "AWAITING CALENDAR TOKEN"}</text>
-    ${monthBars}
   </g>
 
-  <path d="M32 406H1088" stroke="${PALETTE.border}"/>
+  <g id="contribution-graph" font-family="${FONT_STACK}">
+    <rect x="32" y="278" width="1056" height="192" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    <text x="52" y="304" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1.2">${year} CONTRIBUTION GRAPH</text>
+    <text x="1068" y="304" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${totalYearContributions} contributions across ${activeDays} active days</text>
+    ${gridLines}
+    <path d="${area}" fill="url(#contrib-fill)"/>
+    <path d="${line}" fill="none" stroke="${PALETTE.red}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}
+  </g>
+
+  <path d="M32 482H1088" stroke="${PALETTE.border}"/>
   <g font-family="${FONT_STACK}">
-    <text x="36" y="421" fill="${PALETTE.muted}" font-size="8.5">Source GitHub ${isCalendar ? "GraphQL and REST" : "REST API"}</text>
-    <text x="1084" y="421" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${escapeXml(user.login)} · PENS Surabaya</text>
+    <text x="36" y="495" fill="${PALETTE.muted}" font-size="8.5">Source GitHub ${isCalendar ? "GraphQL and REST" : "REST API"}</text>
+    <text x="1084" y="495" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${escapeXml(user.login)} · PENS Surabaya</text>
   </g>
 </svg>
 `;
@@ -329,6 +480,21 @@ async function fetchContributionData() {
     days,
     dataSource: "github-contribution-calendar",
   };
+}
+
+function loadCachedCalendar() {
+  const cachedPath = path.resolve("assets/gundam-data.json");
+  if (!fs.existsSync(cachedPath)) return null;
+  const cached = JSON.parse(fs.readFileSync(cachedPath, "utf8"));
+  if (cached.dataSource === "github-contribution-calendar" && cached.contributionDays?.length) {
+    return {
+      commits: cached.commits,
+      pullRequests: cached.pullRequests,
+      days: cached.contributionDays,
+      dataSource: cached.dataSource,
+    };
+  }
+  return null;
 }
 
 async function fetchRestFallback() {
@@ -372,9 +538,11 @@ let contributionData;
 try {
   contributionData = await fetchContributionData();
 } catch (error) {
-  console.warn(`GraphQL contribution telemetry unavailable; using public REST activity instead. ${error.message}`);
+  console.warn(`GraphQL contribution telemetry unavailable; ${error.message}`);
 }
-if (!contributionData) contributionData = await fetchRestFallback();
+if (!contributionData) {
+  contributionData = loadCachedCalendar() || await fetchRestFallback();
+}
 
 const stars = repos.reduce((total, repo) => total + (repo.stargazers_count || 0), 0);
 const { svg, data } = buildStats({
@@ -382,11 +550,11 @@ const { svg, data } = buildStats({
   repos,
   stars,
   ...contributionData,
-  streak: currentStreak(contributionData.days),
 });
 const outputDir = path.resolve("assets");
 fs.mkdirSync(outputDir, { recursive: true });
 fs.writeFileSync(path.join(outputDir, "gundam-hero.svg"), buildHero(user), "utf8");
+fs.writeFileSync(path.join(outputDir, "gundam-stack.svg"), buildStack(), "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-stats.svg"), svg, "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-data.json"), `${JSON.stringify(data)}\n`, "utf8");
-console.log(`Generated assets/gundam-hero.svg and assets/gundam-stats.svg (${data.scope}).`);
+console.log(`Generated hero, stack, and stats SVGs (${data.scope}).`);

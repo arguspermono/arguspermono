@@ -4,13 +4,13 @@
 
 ![Arya Bagus Permono Pilot Dossier](./assets/gundam-hero.svg)
 
-## Telemetry
+## Tech Stack
 
-![GitHub Telemetry](./assets/gundam-stats.svg)
+![Tech Stack Matrix](./assets/gundam-stack.svg)
 
-## Contribution City
+## Statistics
 
-[![Interactive Contribution City preview](./assets/stats-3d.png)](./viz/stats-3d.html)
+![GitHub Statistics and Contribution Graph](./assets/gundam-stats.svg)
 
 ## Active Builds
 
