@@ -21,29 +21,63 @@ const PALETTE = {
 };
 
 const FONT_STACK = "'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace";
+const MARQUEE_FONT = "'Arial Black', 'Impact', 'Inter', 'Helvetica Neue', sans-serif";
 const ACCENT_CYCLE = [PALETTE.blue, PALETTE.yellow, PALETTE.white, PALETTE.red];
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const STACK_GROUPS = [
   {
-    label: "WEB AND APP",
+    label: "WEB & APP",
     color: PALETTE.blue,
     items: ["PHP", "Laravel", "Python", "FastAPI", "React", "Vue", "Tailwind", "Flutter"],
   },
   {
-    label: "DATA AND AI",
+    label: "DATA & AI",
     color: PALETTE.yellow,
     items: ["MySQL", "PostgreSQL", "Supabase", "OpenCV", "TensorFlow", "PyTorch"],
   },
   {
-    label: "GAME AND 3D",
+    label: "GAME & 3D",
     color: PALETTE.white,
     items: ["Unity", "C#", "C++", "Blender", "WebAR"],
   },
   {
-    label: "IOT AND CLOUD",
+    label: "IOT & CLOUD",
     color: PALETTE.red,
     items: ["Arduino", "ESP32", "Docker", "Cloud Run", "Vertex AI", "Git"],
+  },
+];
+
+const ACTIVE_BUILDS = [
+  {
+    name: "Aura-Agent",
+    focus: "Multimodal claim verification",
+    badge: "Cloud Run & Vertex AI",
+    color: PALETTE.white,
+  },
+  {
+    name: "WarNet",
+    focus: "Civic ticketing and receipt OCR",
+    badge: "STACK 2026 Semifinalist",
+    color: PALETTE.blue,
+  },
+  {
+    name: "MBG Arcade",
+    focus: "Unity game and Arduino serial link",
+    badge: "Hardware Controller",
+    color: PALETTE.yellow,
+  },
+  {
+    name: "ParkCore",
+    focus: "IoT smart parking digital twin",
+    badge: "3D Simulator",
+    color: PALETTE.red,
+  },
+  {
+    name: "MediaPENS & ENT Crews",
+    focus: "Campus media and WebAR experience",
+    badge: "PCFEST 2026 3rd Place",
+    color: PALETTE.blue,
   },
 ];
 
@@ -104,118 +138,96 @@ function monthTotals(days) {
   return totals;
 }
 
-function loadAsciiPortrait() {
-  const asciiPath = path.resolve("assets/avatar-ascii.json");
-  if (!fs.existsSync(asciiPath)) return null;
-  return JSON.parse(fs.readFileSync(asciiPath, "utf8"));
+function loadLogoDataUri() {
+  const logoPath = path.resolve("assets/img/logo-w.png");
+  if (!fs.existsSync(logoPath)) return null;
+  const buf = fs.readFileSync(logoPath);
+  return `data:image/png;base64,${buf.toString("base64")}`;
 }
 
-function renderAsciiSvg(ascii, boxX, boxY, boxW, boxH) {
-  if (!ascii?.asciiRows?.length) {
-    return `<text x="${boxX + boxW / 2}" y="${boxY + boxH / 2}" text-anchor="middle" fill="${PALETTE.muted}" font-size="10">Run avatar ASCII script</text>`;
-  }
-  const shadeColors = [
-    "#0F172A",
-    "#1E3A8A",
-    PALETTE.blue,
-    "#60A5FA",
-    PALETTE.meta,
-    PALETTE.white,
-  ];
-  const { cols, rows, asciiRows, shadeRows } = ascii;
-  const charW = 6.2;
-  const lineH = 8.4;
-  const artW = cols * charW;
-  const artH = rows * lineH;
-  const startX = boxX + (boxW - artW) / 2;
-  const startY = boxY + (boxH - artH) / 2 + 7;
-
-  const lines = asciiRows.map((row, y) => {
-    const shades = shadeRows[y] || [];
-    let spans = "";
-    let runColor = null;
-    let runText = "";
-    const flush = () => {
-      if (!runText) return;
-      spans += `<tspan fill="${runColor}">${escapeXml(runText)}</tspan>`;
-      runText = "";
-    };
-    for (let x = 0; x < row.length; x += 1) {
-      const ch = row[x];
-      const bucket = Math.max(0, Math.min(shadeColors.length - 1, shades[x] ?? 0));
-      const color = ch === " " ? shadeColors[0] : shadeColors[bucket];
-      if (color !== runColor) {
-        flush();
-        runColor = color;
-      }
-      runText += ch;
-    }
-    flush();
-    return `<text x="${startX.toFixed(1)}" y="${(startY + y * lineH).toFixed(1)}" font-size="7.6" xml:space="preserve" textLength="${artW.toFixed(1)}" lengthAdjust="spacing">${spans}</text>`;
-  });
-  return lines.join("\n    ");
+function buildLinkBadge(label, accent, width) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="38" viewBox="0 0 ${width} 38" role="img" aria-label="${escapeXml(label)}">
+  <rect x="1" y="1" width="${width - 2}" height="36" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+  <rect x="14" y="14" width="10" height="10" rx="2" fill="${accent}"/>
+  <text x="${Math.round(width / 2 + 8)}" y="24" text-anchor="middle" fill="${PALETTE.white}" font-family="${FONT_STACK}" font-size="13" font-weight="700" letter-spacing="0.6">${escapeXml(label)}</text>
+</svg>
+`;
 }
 
 function buildHero(user) {
   const handle = escapeXml(user.login);
-  const tickerText = "PYTHON  ✦  FASTAPI  ✦  UNITY  ✦  C#  ✦  REACT  ✦  VUE  ✦  FLUTTER  ✦  OPENCV  ✦  ESP32";
-  const ascii = loadAsciiPortrait();
-  const asciiMarkup = renderAsciiSvg(ascii, 766, 76, 304, 232);
+  const logoUri = loadLogoDataUri();
+
+  // Portfolio-style bold running marquee: single text run so separators never overlap on any font
+  const marqueeLine = "BACKEND DEVELOPER   ■   MOBILE DEVELOPER   ■   UNITY DEVELOPER   ■   AI ENGINEER   ■   IOT BUILDER   ■   ";
+  const charW = 19.8;
+  const loopWidth = Math.round(marqueeLine.length * charW);
+  const cycleMarkup = `<text x="0" y="388" xml:space="preserve" textLength="${loopWidth}" lengthAdjust="spacing" fill="${PALETTE.bg}" font-family="${MARQUEE_FONT}" font-size="27" font-weight="900" letter-spacing="0.4">${escapeXml(marqueeLine)}</text>`;
+
+  const logoMarkup = logoUri
+    ? `<image href="${logoUri}" x="716" y="102" width="176" height="176" preserveAspectRatio="xMidYMid meet"/>`
+    : `<text x="804" y="200" text-anchor="middle" fill="${PALETTE.white}" font-family="${FONT_STACK}" font-size="36" font-weight="800">ARGS</text>`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440" overflow="hidden" role="img" aria-labelledby="title desc">
-  <title id="title">Arya Bagus Permono Profile</title>
-  <desc id="desc">Editorial pilot dossier for Arya Bagus Permono with ASCII avatar portrait from GitHub, Surabaya availability, and discipline strip.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="422" viewBox="0 0 960 422" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Arya Bagus Permono</title>
+  <desc id="desc">Hero banner for Arya Bagus Permono with ARGS logo mark, Surabaya availability, and animated role marquee.</desc>
   <defs>
-    <clipPath id="header-bounds"><rect x="32" y="18" width="1056" height="38"/></clipPath>
-    <clipPath id="copy-bounds"><rect x="32" y="64" width="688" height="278"/></clipPath>
-    <clipPath id="portrait-bounds"><rect x="758" y="72" width="320" height="240"/></clipPath>
-    <clipPath id="ticker-bounds"><rect x="32" y="352" width="1056" height="68"/></clipPath>
+    <clipPath id="marquee-clip">
+      <path d="M12 346H948V400A10 10 0 0 1 938 410H22A10 10 0 0 1 12 400Z"/>
+    </clipPath>
+    <pattern id="logo-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M18 0H0V18" fill="none" stroke="#1E293B" stroke-width="0.75"/>
+    </pattern>
   </defs>
 
-  <rect x="16" y="16" width="1088" height="408" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
-  <path d="M26 16H1094V20H26z" fill="${PALETTE.blue}"/>
+  <rect x="12" y="12" width="936" height="398" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+  <path d="M22 12H938V16H22z" fill="${PALETTE.blue}"/>
 
-  <g id="header-bar" clip-path="url(#header-bounds)" font-family="${FONT_STACK}">
-    <text x="52" y="43" fill="${PALETTE.meta}" font-size="10.5" letter-spacing="1.2">@${handle.toUpperCase()}</text>
-    <text x="560" y="43" text-anchor="middle" fill="${PALETTE.label}" font-size="10.5" letter-spacing="1.4">(PILOT DOSSIER)</text>
-    <text x="1068" y="43" text-anchor="end" fill="${PALETTE.meta}" font-size="10.5" letter-spacing="1.2">BASED IN SURABAYA</text>
-    <path d="M36 58H1084" stroke="${PALETTE.border}"/>
+  <g font-family="${FONT_STACK}">
+    <text x="40" y="42" fill="${PALETTE.meta}" font-size="12.5" font-weight="600" letter-spacing="1">@${handle.toUpperCase()}</text>
+    <text x="920" y="42" text-anchor="end" fill="${PALETTE.meta}" font-size="12.5" font-weight="600" letter-spacing="1">SURABAYA, ID</text>
+    <path d="M32 56H928" stroke="${PALETTE.border}"/>
   </g>
 
-  <path d="M740 72V334" stroke="${PALETTE.border}"/>
+  <path d="M664 72V328" stroke="${PALETTE.border}"/>
 
-  <g id="copy-column" clip-path="url(#copy-bounds)" font-family="${FONT_STACK}">
-    <rect x="52" y="88" width="12" height="12" rx="1.5" fill="${PALETTE.yellow}"/>
-    <text x="74" y="99" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="2">HI, I&apos;M</text>
+  <g id="copy-column" font-family="${FONT_STACK}">
+    <rect x="40" y="80" width="12" height="12" rx="2" fill="${PALETTE.yellow}"/>
+    <text x="62" y="92" fill="${PALETTE.yellow}" font-size="14" font-weight="700" letter-spacing="2">HI, I&apos;M</text>
 
-    <text x="52" y="162" fill="${PALETTE.white}" font-size="56" font-weight="800" letter-spacing="1">ARYA BAGUS</text>
-    <rect x="384" y="148" width="13" height="13" rx="1.5" fill="${PALETTE.yellow}"/>
+    <text x="40" y="156" fill="${PALETTE.white}" font-size="60" font-weight="800" letter-spacing="0.5">ARYA BAGUS</text>
+    <rect x="389" y="141" width="14" height="14" rx="2" fill="${PALETTE.yellow}"/>
 
-    <text x="52" y="200" fill="${PALETTE.blue}" font-size="22" font-weight="700" letter-spacing="1.5">MULTIMEDIA</text>
-    <text x="52" y="228" fill="${PALETTE.blue}" font-size="22" font-weight="700" letter-spacing="1.5">ENGINEER</text>
+    <text x="40" y="196" fill="${PALETTE.blue}" font-size="25" font-weight="700" letter-spacing="1.2">MULTIMEDIA ENGINEER</text>
 
-    <text x="52" y="264" fill="${PALETTE.meta}" font-size="11">D4 Teknologi Rekayasa Multimedia, Year 3 at PENS Surabaya</text>
-    <text x="52" y="284" fill="${PALETTE.label}" font-size="10.5">Former Chairman and Webmaster, ENT PENS (2024 to 2026)</text>
+    <text x="40" y="232" fill="${PALETTE.meta}" font-size="13.5">D4 Teknologi Rekayasa Multimedia, Year 3 · PENS Surabaya</text>
+    <text x="40" y="254" fill="${PALETTE.label}" font-size="13">Former Chairman &amp; Webmaster, ENT PENS (2024 to 2026)</text>
 
-    <path d="M52 300H694" stroke="${PALETTE.border}"/>
-    <rect x="52" y="313" width="7" height="7" fill="${PALETTE.red}"/>
-    <text x="67" y="321" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="0.8">INTERNSHIP JAN TO JUN 2027</text>
-    <text x="694" y="321" text-anchor="end" fill="${PALETTE.meta}" font-size="10">Backend · Full Stack · Unity · AI and IoT</text>
+    <path d="M40 274H636" stroke="${PALETTE.border}"/>
+
+    <rect x="40" y="290" width="8" height="8" rx="1" fill="${PALETTE.red}"/>
+    <text x="58" y="299" fill="${PALETTE.yellow}" font-size="13" font-weight="700" letter-spacing="0.8">INTERNSHIP · JAN TO JUN 2027</text>
+    <text x="40" y="322" fill="${PALETTE.meta}" font-size="13">Backend · Full Stack · Unity · AI &amp; CV · IoT &amp; AR</text>
   </g>
 
-  <g id="portrait-column" font-family="${FONT_STACK}">
-    <rect x="762" y="74" width="312" height="236" rx="6" fill="#05080F" stroke="${PALETTE.border}"/>
-    <path d="M762 88V74H776M1060 74H1074V88M762 296V310H776M1060 310H1074V296" fill="none" stroke="${PALETTE.yellow}" stroke-width="1.5"/>
-    <g clip-path="url(#portrait-bounds)">
-    ${asciiMarkup}
+  <g id="logo-column">
+    <rect x="692" y="76" width="224" height="224" rx="8" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    <rect x="693" y="77" width="222" height="222" rx="7" fill="url(#logo-grid)" opacity="0.55"/>
+    <path d="M692 92V76H708M900 76H916V92M692 284V300H708M900 300H916V284" fill="none" stroke="${PALETTE.yellow}" stroke-width="2"/>
+    ${logoMarkup}
+    <text x="804" y="324" text-anchor="middle" fill="${PALETTE.label}" font-family="${FONT_STACK}" font-size="11.5" letter-spacing="1.4">ARGS MONOGRAM</text>
+  </g>
+
+  <path d="M12 346H948V400A10 10 0 0 1 938 410H22A10 10 0 0 1 12 400Z" fill="${PALETTE.white}"/>
+  <rect x="12" y="344" width="936" height="3" fill="${PALETTE.yellow}"/>
+  <g clip-path="url(#marquee-clip)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="-${loopWidth} 0" dur="22s" repeatCount="indefinite"/>
+      <g transform="translate(0 0)">${cycleMarkup}</g>
+      <g transform="translate(${loopWidth} 0)">${cycleMarkup}</g>
     </g>
-    <text x="918" y="328" text-anchor="middle" fill="${PALETTE.label}" font-size="9.5" letter-spacing="1.2">GITHUB AVATAR ASCII</text>
-  </g>
-
-  <path d="M16 352H1104V414A10 10 0 0 1 1094 424H26A10 10 0 0 1 16 414Z" fill="${PALETTE.yellow}"/>
-  <g id="ticker-strip" clip-path="url(#ticker-bounds)" font-family="${FONT_STACK}">
-    <text x="560" y="393" text-anchor="middle" fill="${PALETTE.bg}" font-size="14.5" font-weight="800" letter-spacing="1.6">${tickerText}</text>
   </g>
 </svg>
 `;
@@ -223,35 +235,35 @@ function buildHero(user) {
 
 function buildStack() {
   const rows = STACK_GROUPS.map((group, rowIndex) => {
-    const y = 78 + rowIndex * 38;
-    let cursorX = 204;
+    const y = 78 + rowIndex * 46;
+    let cursorX = 188;
     const chips = group.items.map((item) => {
-      const chipW = Math.max(58, Math.round(item.length * 7.8 + 26));
+      const chipW = Math.max(66, Math.round(item.length * 8.6 + 32));
       const chip = `<g>
-      <rect x="${cursorX}" y="${y}" width="${chipW}" height="26" rx="4" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
-      <rect x="${cursorX + 9}" y="${y + 10}" width="6" height="6" rx="1" fill="${group.color}"/>
-      <text x="${cursorX + 21}" y="${y + 17}" fill="${PALETTE.white}" font-size="10">${escapeXml(item)}</text>
+      <rect x="${cursorX}" y="${y}" width="${chipW}" height="32" rx="5" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+      <rect x="${cursorX + 10}" y="${y + 12}" width="7" height="7" rx="1.5" fill="${group.color}"/>
+      <text x="${cursorX + 24}" y="${y + 21}" fill="${PALETTE.white}" font-size="12.5" font-weight="600">${escapeXml(item)}</text>
     </g>`;
       cursorX += chipW + 10;
       return chip;
     }).join("\n    ");
 
-    return `<text x="44" y="${y + 17}" fill="${group.color}" font-size="10" font-weight="700" letter-spacing="1">${escapeXml(group.label)}</text>
+    return `<text x="36" y="${y + 21}" fill="${group.color}" font-size="12" font-weight="700" letter-spacing="1">${escapeXml(group.label)}</text>
     ${chips}`;
   }).join("\n  ");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="248" viewBox="0 0 1120 248" overflow="hidden" role="img" aria-labelledby="title desc">
-  <title id="title">Tech Stack Matrix</title>
-  <desc id="desc">Grouped technologies across web, backend, data, AI, game development, 3D, IoT, and cloud.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="278" viewBox="0 0 960 278" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Tech Stack</title>
+  <desc id="desc">Technologies grouped across web, data and AI, game and 3D, and IoT and cloud.</desc>
 
-  <rect x="16" y="16" width="1088" height="216" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
-  <path d="M26 16H1094V20H26z" fill="${PALETTE.blue}"/>
+  <rect x="12" y="12" width="936" height="254" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+  <path d="M22 12H938V16H22z" fill="${PALETTE.blue}"/>
 
   <g font-family="${FONT_STACK}">
-    <text x="44" y="48" fill="${PALETTE.yellow}" font-size="11.5" font-weight="700" letter-spacing="1.4">TECH STACK</text>
-    <text x="1076" y="48" text-anchor="end" fill="${PALETTE.label}" font-size="9.5">Core Tools and Platforms</text>
-    <path d="M44 60H1076" stroke="${PALETTE.border}"/>
+    <text x="36" y="46" fill="${PALETTE.yellow}" font-size="14" font-weight="700" letter-spacing="1.4">TECH STACK</text>
+    <text x="924" y="46" text-anchor="end" fill="${PALETTE.label}" font-size="12">Core Tools &amp; Platforms</text>
+    <path d="M36 60H924" stroke="${PALETTE.border}"/>
     ${rows}
   </g>
 </svg>
@@ -284,15 +296,15 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
 
   const languageRows = rankedLanguages.length
     ? rankedLanguages.map(([language, count], index) => {
-      const y = 128 + index * 24;
-      const barWidth = Math.max(6, Math.round((count / maxLanguageCount) * 230));
+      const y = 132 + index * 29;
+      const barWidth = Math.max(8, Math.round((count / maxLanguageCount) * 165));
       const share = Math.round((count / totalTaggedRepos) * 100);
-      return `<text x="560" y="${y}" fill="${PALETTE.white}" font-size="10.5">${escapeXml(language.slice(0, 14))}</text>
-      <rect x="698" y="${y - 8}" width="230" height="8" rx="2" fill="${PALETTE.track}"/>
-      <rect x="698" y="${y - 8}" width="${barWidth}" height="8" rx="2" fill="${ACCENT_CYCLE[index % ACCENT_CYCLE.length]}"/>
-      <text x="1068" y="${y}" text-anchor="end" fill="${PALETTE.label}" font-size="9.5">${count} repo${count === 1 ? "" : "s"} (${share}%)</text>`;
+      return `<text x="506" y="${y}" fill="${PALETTE.white}" font-size="13" font-weight="600">${escapeXml(language.slice(0, 12))}</text>
+      <rect x="618" y="${y - 9}" width="165" height="9" rx="2" fill="${PALETTE.track}"/>
+      <rect x="618" y="${y - 9}" width="${barWidth}" height="9" rx="2" fill="${ACCENT_CYCLE[index % ACCENT_CYCLE.length]}"/>
+      <text x="910" y="${y}" text-anchor="end" fill="${PALETTE.label}" font-size="11.5">${count} repo${count === 1 ? "" : "s"} (${share}%)</text>`;
     }).join("\n")
-    : `<text x="560" y="128" fill="${PALETTE.label}" font-size="10">No public language metadata</text>`;
+    : `<text x="506" y="132" fill="${PALETTE.label}" font-size="12">No public language data</text>`;
 
   const monthly = monthTotals(days);
   const maxMonth = Math.max(1, ...monthly);
@@ -325,31 +337,29 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   ];
 
   const metricCards = metrics.map((metric, index) => {
-    const x = 48 + (index % 2) * 234;
-    const y = 88 + Math.floor(index / 2) * 86;
+    const x = 44 + (index % 2) * 212;
+    const y = 88 + Math.floor(index / 2) * 96;
     return `<g>
-      <rect x="${x}" y="${y}" width="220" height="74" rx="5" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
-      <rect x="${x}" y="${y}" width="3" height="74" rx="1" fill="${metric.color}"/>
-      <text x="${x + 16}" y="${y + 22}" fill="${PALETTE.label}" font-size="8.5" letter-spacing="0.8">${escapeXml(metric.label)}</text>
-      <text x="${x + 16}" y="${y + 50}" fill="${metric.color}" font-size="24" font-weight="700">${escapeXml(metric.value)}</text>
-      <text x="${x + 16}" y="${y + 65}" fill="${PALETTE.muted}" font-size="8">${escapeXml(metric.note)}</text>
+      <rect x="${x}" y="${y}" width="200" height="84" rx="6" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+      <rect x="${x}" y="${y}" width="3.5" height="84" rx="1" fill="${metric.color}"/>
+      <text x="${x + 16}" y="${y + 24}" fill="${PALETTE.label}" font-size="10.5" font-weight="600" letter-spacing="0.6">${escapeXml(metric.label)}</text>
+      <text x="${x + 16}" y="${y + 56}" fill="${metric.color}" font-size="30" font-weight="700">${escapeXml(metric.value)}</text>
+      <text x="${x + 16}" y="${y + 74}" fill="${PALETTE.muted}" font-size="10">${escapeXml(metric.note)}</text>
     </g>`;
   }).join("\n");
 
-  // Smooth contribution area chart (bottom full-width panel)
-  const chartLeft = 72;
-  const chartRight = 1054;
-  const chartTop = 326;
-  const chartBottom = 434;
+  const chartLeft = 68;
+  const chartRight = 900;
+  const chartTop = 344;
+  const chartBottom = 468;
   const chartH = chartBottom - chartTop;
   const stepX = (chartRight - chartLeft) / 11;
 
-  const gridLevels = [0, 0.25, 0.5, 0.75, 1];
-  const gridLines = gridLevels.map((level) => {
+  const gridLines = [0, 0.25, 0.5, 0.75, 1].map((level) => {
     const y = chartBottom - level * chartH;
     const val = Math.round(level * maxMonth);
     return `<line x1="${chartLeft}" y1="${y.toFixed(1)}" x2="${chartRight}" y2="${y.toFixed(1)}" stroke="${PALETTE.track}" stroke-dasharray="${level === 0 ? "none" : "4 4"}"/>
-    <text x="${chartLeft - 10}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${val}</text>`;
+    <text x="${chartLeft - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${PALETTE.muted}" font-size="11">${val}</text>`;
   }).join("\n    ");
 
   const points = monthly.map((count, index) => ({
@@ -364,18 +374,17 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
     const isPeak = pt.count > 0 && pt.count >= maxMonth * 0.45;
     const fill = pt.count === 0 ? PALETTE.track : (isPeak ? PALETTE.red : PALETTE.blue);
     const labelText = isPeak || pt.count >= 15
-      ? `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 10).toFixed(1)}" text-anchor="middle" fill="${PALETTE.white}" font-size="8.5" font-weight="700">${pt.count}</text>`
+      ? `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 12).toFixed(1)}" text-anchor="middle" fill="${PALETTE.white}" font-size="11" font-weight="700">${pt.count}</text>`
       : "";
-    return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${pt.count === 0 ? 2.5 : 3.8}" fill="${fill}" stroke="${PALETTE.bg}" stroke-width="1.5"/>
+    return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${pt.count === 0 ? 3 : 4.5}" fill="${fill}" stroke="${PALETTE.bg}" stroke-width="1.5"/>
     ${labelText}
-    <text x="${pt.x.toFixed(1)}" y="${chartBottom + 18}" text-anchor="middle" fill="${PALETTE.muted}" font-size="9">${pt.label}</text>`;
+    <text x="${pt.x.toFixed(1)}" y="${chartBottom + 20}" text-anchor="middle" fill="${PALETTE.muted}" font-size="11">${pt.label}</text>`;
   }).join("\n    ");
 
-  const scopeParts = [
+  const scope = [
     isCalendar ? `${year} Contribution Calendar` : "Public Repository Snapshot",
     ...(streak > 1 ? [`${streak} day streak`] : []),
-  ];
-  const scope = scopeParts.join(" · ");
+  ].join(" · ");
 
   const data = {
     username: user.login,
@@ -396,7 +405,7 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   };
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="518" viewBox="0 0 1120 518" overflow="hidden" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="546" viewBox="0 0 960 546" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">GitHub Statistics for ${escapeXml(user.login)}</title>
   <desc id="desc">Key GitHub statistics, primary language allocation, and smooth 2026 monthly contribution area graph.</desc>
   <defs>
@@ -406,45 +415,77 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
     </linearGradient>
   </defs>
 
-  <rect x="16" y="16" width="1088" height="486" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
-  <path d="M26 16H1094V20H26z" fill="${PALETTE.blue}"/>
+  <rect x="12" y="12" width="936" height="522" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+  <path d="M22 12H938V16H22z" fill="${PALETTE.blue}"/>
 
   <g font-family="${FONT_STACK}">
-    <text x="36" y="48" fill="${PALETTE.yellow}" font-size="11.5" font-weight="700" letter-spacing="1.4">STATISTICS</text>
-    <text x="1084" y="48" text-anchor="end" fill="${PALETTE.label}" font-size="9.5">${escapeXml(scope)}</text>
+    <text x="36" y="46" fill="${PALETTE.yellow}" font-size="14" font-weight="700" letter-spacing="1.4">STATISTICS</text>
+    <text x="924" y="46" text-anchor="end" fill="${PALETTE.label}" font-size="12">${escapeXml(scope)}</text>
   </g>
 
   <g id="metrics-panel" font-family="${FONT_STACK}">
-    <rect x="32" y="72" width="486" height="190" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    <rect x="32" y="72" width="436" height="206" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
     ${metricCards}
   </g>
 
   <g id="language-panel" font-family="${FONT_STACK}">
-    <rect x="540" y="72" width="548" height="190" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
-    <text x="560" y="99" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1.2">LANGUAGE ALLOCATION</text>
-    <text x="1068" y="99" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">PUBLIC REPOS</text>
+    <rect x="484" y="72" width="444" height="206" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    <text x="506" y="102" fill="${PALETTE.yellow}" font-size="12.5" font-weight="700" letter-spacing="1">LANGUAGES</text>
+    <text x="910" y="102" text-anchor="end" fill="${PALETTE.muted}" font-size="10.5">PUBLIC REPOS</text>
     ${languageRows}
   </g>
 
   <g id="contribution-graph" font-family="${FONT_STACK}">
-    <rect x="32" y="278" width="1056" height="192" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
-    <text x="52" y="304" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1.2">${year} CONTRIBUTION GRAPH</text>
-    <text x="1068" y="304" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${totalYearContributions} contributions across ${activeDays} active days</text>
+    <rect x="32" y="294" width="896" height="208" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+    <text x="52" y="322" fill="${PALETTE.yellow}" font-size="12.5" font-weight="700" letter-spacing="1">${year} CONTRIBUTION GRAPH</text>
+    <text x="908" y="322" text-anchor="end" fill="${PALETTE.muted}" font-size="11">${totalYearContributions} contributions across ${activeDays} active days</text>
     ${gridLines}
     <path d="${area}" fill="url(#contrib-fill)"/>
-    <path d="${line}" fill="none" stroke="${PALETTE.red}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${line}" fill="none" stroke="${PALETTE.red}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
     ${dots}
   </g>
 
-  <path d="M32 482H1088" stroke="${PALETTE.border}"/>
   <g font-family="${FONT_STACK}">
-    <text x="36" y="495" fill="${PALETTE.muted}" font-size="8.5">Source GitHub ${isCalendar ? "GraphQL and REST" : "REST API"}</text>
-    <text x="1084" y="495" text-anchor="end" fill="${PALETTE.muted}" font-size="8.5">${escapeXml(user.login)} · PENS Surabaya</text>
+    <text x="36" y="522" fill="${PALETTE.muted}" font-size="10.5">Source GitHub ${isCalendar ? "GraphQL and REST" : "REST API"}</text>
+    <text x="924" y="522" text-anchor="end" fill="${PALETTE.muted}" font-size="10.5">${escapeXml(user.login)} · PENS Surabaya</text>
   </g>
 </svg>
 `;
 
   return { svg, data };
+}
+
+function buildActiveBuilds() {
+  const rows = ACTIVE_BUILDS.map((build, index) => {
+    const y = 78 + index * 52;
+    const badgeW = Math.max(150, Math.round(build.badge.length * 7.4 + 28));
+    const badgeX = 916 - badgeW;
+    return `<g>
+      <rect x="32" y="${y}" width="896" height="44" rx="6" fill="${PALETTE.panel}" stroke="${PALETTE.border}"/>
+      <rect x="32" y="${y}" width="3.5" height="44" rx="1" fill="${build.color}"/>
+      <text x="52" y="${y + 27}" fill="${PALETTE.white}" font-size="14" font-weight="700">${escapeXml(build.name)}</text>
+      <text x="278" y="${y + 27}" fill="${PALETTE.label}" font-size="12.5">${escapeXml(build.focus)}</text>
+      <rect x="${badgeX}" y="${y + 10}" width="${badgeW}" height="24" rx="4" fill="${PALETTE.bg}" stroke="${build.color}" stroke-opacity="0.7"/>
+      <text x="${badgeX + badgeW / 2}" y="${y + 26}" text-anchor="middle" fill="${build.color}" font-size="11" font-weight="600">${escapeXml(build.badge)}</text>
+    </g>`;
+  }).join("\n    ");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="358" viewBox="0 0 960 358" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Active Builds</title>
+  <desc id="desc">Selected engineering builds and competition milestones by Arya Bagus Permono.</desc>
+
+  <rect x="12" y="12" width="936" height="334" rx="10" fill="${PALETTE.bg}" stroke="${PALETTE.border}"/>
+  <path d="M22 12H938V16H22z" fill="${PALETTE.blue}"/>
+
+  <g font-family="${FONT_STACK}">
+    <text x="36" y="46" fill="${PALETTE.yellow}" font-size="14" font-weight="700" letter-spacing="1.4">ACTIVE BUILDS</text>
+    <text x="924" y="46" text-anchor="end" fill="${PALETTE.label}" font-size="12">Selected Projects &amp; Milestones</text>
+    <path d="M36 60H924" stroke="${PALETTE.border}"/>
+    ${rows}
+  </g>
+</svg>
+`;
 }
 
 async function fetchContributionData() {
@@ -551,10 +592,15 @@ const { svg, data } = buildStats({
   stars,
   ...contributionData,
 });
+
 const outputDir = path.resolve("assets");
 fs.mkdirSync(outputDir, { recursive: true });
 fs.writeFileSync(path.join(outputDir, "gundam-hero.svg"), buildHero(user), "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-stack.svg"), buildStack(), "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-stats.svg"), svg, "utf8");
+fs.writeFileSync(path.join(outputDir, "gundam-builds.svg"), buildActiveBuilds(), "utf8");
+fs.writeFileSync(path.join(outputDir, "link-portfolio.svg"), buildLinkBadge("PORTFOLIO", PALETTE.yellow, 146), "utf8");
+fs.writeFileSync(path.join(outputDir, "link-instagram.svg"), buildLinkBadge("INSTAGRAM", PALETTE.red, 146), "utf8");
+fs.writeFileSync(path.join(outputDir, "link-itch.svg"), buildLinkBadge("ITCH.IO", PALETTE.blue, 130), "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-data.json"), `${JSON.stringify(data)}\n`, "utf8");
-console.log(`Generated hero, stack, and stats SVGs (${data.scope}).`);
+console.log(`Generated hero, stack, stats, builds, and link badge SVGs (${data.scope}).`);

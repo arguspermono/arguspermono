@@ -1,23 +1,23 @@
-# Arya Bagus Permono
+<div align="center">
+  <img src="./assets/gundam-hero.svg" width="100%" alt="Arya Bagus Permono" />
+</div>
 
-[Portfolio](https://www.aryabaguspermono.my.id/) · [Instagram](https://www.instagram.com/argus_.10/) · [itch.io](https://argusknight10.itch.io/)
+<p align="center">
+  <a href="https://www.aryabaguspermono.my.id/"><img src="./assets/link-portfolio.svg" alt="Portfolio" height="36" /></a>
+  &nbsp;
+  <a href="https://www.instagram.com/argus_.10/"><img src="./assets/link-instagram.svg" alt="Instagram" height="36" /></a>
+  &nbsp;
+  <a href="https://argusknight10.itch.io/"><img src="./assets/link-itch.svg" alt="itch.io" height="36" /></a>
+</p>
 
-![Arya Bagus Permono Pilot Dossier](./assets/gundam-hero.svg)
+<p align="center">
+  <img src="./assets/gundam-stack.svg" width="100%" alt="Tech Stack" />
+</p>
 
-## Tech Stack
+<p align="center">
+  <img src="./assets/gundam-stats.svg" width="100%" alt="GitHub Statistics and 2026 Contribution Graph" />
+</p>
 
-![Tech Stack Matrix](./assets/gundam-stack.svg)
-
-## Statistics
-
-![GitHub Statistics and Contribution Graph](./assets/gundam-stats.svg)
-
-## Active Builds
-
-| Build | Milestone | Focus |
-| --- | --- | --- |
-| **Aura-Agent** | Cloud Run and Vertex AI | Multimodal claim verification |
-| **WarNet** | STACK 2026 Semifinalist | Civic ticketing and receipt OCR |
-| **MBG Arcade** | Hardware controller link | Unity game and Arduino serial |
-| **ParkCore** | Smart parking simulator | IoT and 3D digital twin |
-| **MediaPENS and ENT Crews** | PCFEST 2026 3rd Place | Campus media and WebAR |
+<p align="center">
+  <img src="./assets/gundam-builds.svg" width="100%" alt="Active Builds" />
+</p>
