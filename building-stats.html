@@ -136,6 +136,31 @@
       document.getElementById("pullRequests").textContent = data.pullRequests || 0;
 
       const isSnapshot = Boolean(window.__SNAPSHOT__);
+
+      // Restrained one-shot decrypt / scramble reveal on page load
+      if (!isSnapshot) {
+        const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        const scramble = (el, finalText, duration = 620) => {
+          const started = performance.now();
+          const tick = (now) => {
+            const p = Math.min(1, (now - started) / duration);
+            const resolved = Math.floor(p * finalText.length);
+            let out = "";
+            for (let i = 0; i < finalText.length; i += 1) {
+              const ch = finalText[i];
+              if (ch === " " || i < resolved) out += ch;
+              else out += glyphs[Math.floor(Math.random() * glyphs.length)];
+            }
+            el.textContent = out;
+            if (p < 1) requestAnimationFrame(tick);
+            else el.textContent = finalText;
+          };
+          requestAnimationFrame(tick);
+        };
+        scramble(document.querySelector(".tag"), "BUILDING STATS", 520);
+        scramble(document.getElementById("totalContrib"), String(totalContrib), 620);
+        scramble(document.getElementById("subLabel"), `contributions in ${data.year}`, 700);
+      }
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#000000");
 

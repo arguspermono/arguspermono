@@ -100,23 +100,40 @@ function loadLogoDataUri() {
 
 function buildHero(user) {
   const logoUri = loadLogoDataUri();
+  // Exact center of right container (x=712, y=32, w=216, h=240 -> cx=820, cy=152)
+  const logoSize = 152;
+  const logoX = 712 + (216 - logoSize) / 2;
+  const logoY = 32 + (240 - logoSize) / 2;
   const logoMarkup = logoUri
-    ? `<image href="${logoUri}" x="736" y="76" width="152" height="152" preserveAspectRatio="xMidYMid meet"/>`
-    : `<text x="812" y="160" text-anchor="middle" fill="${PALETTE.white}" font-size="34" font-weight="700">ARGS</text>`;
+    ? `<image href="${logoUri}" x="${logoX}" y="${logoY}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`
+    : `<text x="820" y="160" text-anchor="middle" fill="${PALETTE.white}" font-size="34" font-weight="700">ARGS</text>`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="304" viewBox="0 0 960 304" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">Arya Bagus Permono</title>
   <desc id="desc">Profile header and availability summary for Arya Bagus Permono.</desc>
+  <defs>
+    <clipPath id="hero-reveal">
+      <rect x="56" y="76" width="600" height="58">
+        <animate attributeName="width" values="0;600;600" keyTimes="0;0.1;1" dur="9s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
 
   <rect x="0" y="0" width="960" height="304" rx="10" fill="${PALETTE.black}"/>
   <g font-family="${FONT_STACK}">
     <rect x="32" y="32" width="664" height="240" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
-    <text x="56" y="68" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">ABOUT</text>
-    <text x="56" y="122" fill="${PALETTE.white}" font-size="46" font-weight="700">Arya Bagus Permono</text>
+    <text x="56" y="68" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">ABOUT
+      <animate attributeName="opacity" values="0.35;1;0.6;1;1;0.7;1" keyTimes="0;0.04;0.07;0.1;0.88;0.91;1" dur="9s" repeatCount="indefinite"/>
+    </text>
+    <g clip-path="url(#hero-reveal)">
+      <text x="56" y="122" fill="${PALETTE.white}" font-size="46" font-weight="700">Arya Bagus Permono
+        <animate attributeName="opacity" values="0.4;1;0.75;1;1" keyTimes="0;0.06;0.08;0.12;1" dur="9s" repeatCount="indefinite"/>
+      </text>
+    </g>
     <text x="56" y="156" fill="${PALETTE.blue}" font-size="17" font-weight="700">Multimedia Engineer in Surabaya</text>
     <text x="56" y="190" fill="${PALETTE.white}" fill-opacity="0.82" font-size="14">D4 Teknologi Rekayasa Multimedia, 3rd year at PENS</text>
-    <text x="56" y="214" fill="${PALETTE.white}" fill-opacity="0.72" font-size="13.5">Former Chair &amp; Webmaster of ENT PENS and Backend Intern at PT Prima Visi Globalindo</text>
+    <text x="56" y="214" fill="${PALETTE.white}" fill-opacity="0.72" font-size="13.5">Ex Team Leader &amp; Webmaster of ENT PENS</text>
     <rect x="56" y="232" width="380" height="26" rx="4" fill="${PALETTE.yellow}"/>
     <text x="246" y="249.5" text-anchor="middle" fill="${PALETTE.black}" font-size="12" font-weight="700">Open for Internship Jan to Jun 2027, East Java</text>
 
@@ -249,20 +266,44 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
     }).join("\n    ")
     : `<text x="52" y="186" fill="${PALETTE.white}" font-size="12">No public language data</text>`;
 
+  // Full-year contribution matrix aligned 1:1 with GitHub & building-stats.html (Sun=0..Sat=6)
   const sortedDays = [...days].sort((a, b) => a.date.localeCompare(b.date));
-  const lastDays = sortedDays.slice(-182);
-  const maxDayCount = Math.max(1, ...lastDays.map((d) => d.contributionCount));
-  const cellSize = 18;
-  const cellGap = 5;
-  const gridX = 52;
-  const gridY = 400;
+  const firstOfYear = new Date(Date.UTC(year, 0, 1));
+  const firstWeekday = firstOfYear.getUTCDay();
+  const weekCount = Math.ceil((sortedDays.length + firstWeekday) / 7);
+  const maxDayCount = Math.max(1, ...sortedDays.map((d) => d.contributionCount));
+  const cellSize = 8;
+  const cellGap = 3;
+  const pitch = cellSize + cellGap;
+  const gridX = 90;
+  const gridY = 426;
+  const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+  let monthLabelsMarkup = "";
+  for (let month = 0; month < 12; month += 1) {
+    const firstOfMonth = new Date(Date.UTC(year, month, 1));
+    const dayOfYear = Math.floor((firstOfMonth - firstOfYear) / 86400000);
+    const weekCol = Math.floor((dayOfYear + firstWeekday) / 7);
+    if (weekCol < weekCount) {
+      const mx = gridX + weekCol * pitch;
+      monthLabelsMarkup += `<text x="${mx}" y="${gridY - 10}" fill="${PALETTE.white}" fill-opacity="0.7" font-size="9.5" font-weight="600">${MONTH_NAMES[month]}</text>`;
+    }
+  }
+
+  const weekdayLabelsMarkup = [
+    { row: 1, label: "Mon" },
+    { row: 3, label: "Wed" },
+    { row: 5, label: "Fri" },
+  ].map(({ row, label }) => `<text x="${gridX - 10}" y="${gridY + row * pitch + 7}" text-anchor="end" fill="${PALETTE.white}" fill-opacity="0.6" font-size="9">${label}</text>`).join("\n    ");
 
   let gridCells = "";
-  lastDays.forEach((day, idx) => {
-    const col = Math.floor(idx / 7);
-    const row = idx % 7;
-    const cx = gridX + col * (cellSize + cellGap);
-    const cy = gridY + row * (cellSize + cellGap);
+  sortedDays.forEach((day) => {
+    const date = new Date(`${day.date}T00:00:00Z`);
+    const dayOfYear = Math.floor((date - firstOfYear) / 86400000);
+    const col = Math.floor((dayOfYear + firstWeekday) / 7);
+    const row = date.getUTCDay();
+    const cx = gridX + col * pitch;
+    const cy = gridY + row * pitch;
     const count = day.contributionCount;
     let fill = PALETTE.white;
     let opacity = 0.08;
@@ -271,7 +312,7 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
       fill = ratio >= 0.65 ? PALETTE.red : ratio >= 0.32 ? PALETTE.yellow : PALETTE.blue;
       opacity = 1;
     }
-    gridCells += `<rect x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" rx="3" fill="${fill}" fill-opacity="${opacity}"/>`;
+    gridCells += `<rect x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" rx="1.5" fill="${fill}" fill-opacity="${opacity}"/>`;
   });
 
   const scope = isCalendar ? `${year} Contribution Calendar` : "Public Repository Snapshot";
@@ -315,7 +356,9 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
 
   <g font-family="${FONT_STACK}">
     <rect x="32" y="356" width="896" height="234" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
-    <text x="52" y="382" fill="${PALETTE.yellow}" font-size="11" font-weight="700" letter-spacing="1">ACTIVITY 26 WEEKS</text>
+    <text x="52" y="382" fill="${PALETTE.yellow}" font-size="11" font-weight="700" letter-spacing="1">${year} CONTRIBUTION CALENDAR</text>
+    ${monthLabelsMarkup}
+    ${weekdayLabelsMarkup}
     ${gridCells}
 
     <line x1="686" y1="394" x2="686" y2="554" stroke="${PALETTE.white}" stroke-opacity="0.16" stroke-width="1"/>
