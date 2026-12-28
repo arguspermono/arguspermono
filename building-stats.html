@@ -160,6 +160,10 @@
         scramble(document.querySelector(".tag"), "BUILDING STATS", 520);
         scramble(document.getElementById("totalContrib"), String(totalContrib), 620);
         scramble(document.getElementById("subLabel"), `contributions in ${data.year}`, 700);
+        scramble(document.getElementById("activeDays"), String(data.activeDays || 0), 580);
+        scramble(document.getElementById("busiestDay"), String(busiest), 640);
+        scramble(document.getElementById("bestStreak"), String(data.longestStreak || 0), 680);
+        scramble(document.getElementById("pullRequests"), String(data.pullRequests || 0), 720);
       }
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#000000");

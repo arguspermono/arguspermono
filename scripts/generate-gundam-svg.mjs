@@ -17,6 +17,8 @@ const PALETTE = {
 
 const FONT_STACK = "'Space Grotesk', ui-sans-serif, system-ui, sans-serif";
 const ACCENT_CYCLE = [PALETTE.blue, PALETTE.yellow, PALETTE.white, PALETTE.red];
+const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const SELECTED_WORK = [
   { name: "PT Prima Visi Globalindo", focus: "Backend engineering and API systems", badge: "Backend Intern", color: PALETTE.white, fg: PALETTE.black },
@@ -29,10 +31,57 @@ const SELECTED_WORK = [
 ];
 
 const TOOLBOX = [
-  { label: "Web & App", color: PALETTE.blue, fg: PALETTE.white, items: ["PHP", "Laravel", "Python", "FastAPI", "React", "Vue", "Tailwind", "Flutter"] },
-  { label: "Data & AI", color: PALETTE.yellow, fg: PALETTE.black, items: ["MySQL", "PostgreSQL", "Supabase", "OpenCV", "TensorFlow", "PyTorch"] },
-  { label: "Game & 3D", color: PALETTE.white, fg: PALETTE.black, items: ["Unity", "C#", "C++", "Blender", "WebAR"] },
-  { label: "IoT & Cloud", color: PALETTE.red, fg: PALETTE.white, items: ["Arduino", "ESP32", "Google Cloud", "Git"] },
+  {
+    label: "Web & App",
+    color: PALETTE.blue,
+    fg: PALETTE.white,
+    items: [
+      { name: "PHP", icon: "php" },
+      { name: "Laravel", icon: "laravel" },
+      { name: "Python", icon: "python" },
+      { name: "FastAPI", icon: "fastapi" },
+      { name: "React", icon: "react" },
+      { name: "Vue", icon: "vue" },
+      { name: "Tailwind", icon: "tailwind" },
+      { name: "Flutter", icon: "flutter" },
+    ],
+  },
+  {
+    label: "Data & AI",
+    color: PALETTE.yellow,
+    fg: PALETTE.black,
+    items: [
+      { name: "MySQL", icon: "mysql" },
+      { name: "PostgreSQL", icon: "postgresql" },
+      { name: "Supabase", icon: "supabase" },
+      { name: "OpenCV", icon: "opencv" },
+      { name: "TensorFlow", icon: "tensorflow" },
+      { name: "PyTorch", icon: "pytorch" },
+    ],
+  },
+  {
+    label: "Game & 3D",
+    color: PALETTE.white,
+    fg: PALETTE.black,
+    items: [
+      { name: "Unity", icon: "unity" },
+      { name: "C#", icon: "csharp" },
+      { name: "C++", icon: "cpp" },
+      { name: "Blender", icon: "blender" },
+      { name: "WebAR", icon: "webar" },
+    ],
+  },
+  {
+    label: "IoT & Cloud",
+    color: PALETTE.red,
+    fg: PALETTE.white,
+    items: [
+      { name: "Arduino", icon: "arduino" },
+      { name: "ESP32", icon: "esp32" },
+      { name: "Google Cloud", icon: "googlecloud" },
+      { name: "Git", icon: "git" },
+    ],
+  },
 ];
 
 const headers = {
@@ -54,6 +103,16 @@ function escapeXml(value) {
     const entities = { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" };
     return entities[char];
   });
+}
+
+// Calm staggered SMIL opacity reveal (10s cycle, subtle settle, never frantic)
+function calmFade(startFrac, peakFrac, dur = "10s") {
+  const s = Math.max(0, Math.min(0.85, startFrac)).toFixed(3);
+  const p = Math.max(0.02, Math.min(0.95, peakFrac)).toFixed(3);
+  if (Number(s) === 0) {
+    return `<animate attributeName="opacity" values="0.35;1;1" keyTimes="0;${p};1" dur="${dur}" repeatCount="indefinite"/>`;
+  }
+  return `<animate attributeName="opacity" values="0.35;0.35;1;1" keyTimes="0;${s};${p};1" dur="${dur}" repeatCount="indefinite"/>`;
 }
 
 function computeStreaks(days) {
@@ -98,6 +157,19 @@ function loadLogoDataUri() {
   return `data:image/png;base64,${fs.readFileSync(logoPath).toString("base64")}`;
 }
 
+// Loads official Simple Icons SVG and tints strictly to our 5-color fg token
+function loadIconMarkup(key, fgColor, size = 15) {
+  if (key === "webar") {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${fgColor}" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2L21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>`;
+  }
+  const iconPath = path.resolve("assets/icons", `${key}.svg`);
+  if (!fs.existsSync(iconPath)) return "";
+  const raw = fs.readFileSync(iconPath, "utf8");
+  const pathMatch = raw.match(/<path[^>]*d="([^"]+)"/i);
+  if (!pathMatch) return "";
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${pathMatch[1]}" fill="${fgColor}"/></svg>`;
+}
+
 function buildHero(user) {
   const logoUri = loadLogoDataUri();
   // Exact center of right container (x=712, y=32, w=216, h=240 -> cx=820, cy=152)
@@ -105,7 +177,7 @@ function buildHero(user) {
   const logoX = 712 + (216 - logoSize) / 2;
   const logoY = 32 + (240 - logoSize) / 2;
   const logoMarkup = logoUri
-    ? `<image href="${logoUri}" x="${logoX}" y="${logoY}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet"/>`
+    ? `<image href="${logoUri}" x="${logoX}" y="${logoY}" width="${logoSize}" height="${logoSize}" preserveAspectRatio="xMidYMid meet">${calmFade(0.06, 0.16)}</image>`
     : `<text x="820" y="160" text-anchor="middle" fill="${PALETTE.white}" font-size="34" font-weight="700">ARGS</text>`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -115,7 +187,7 @@ function buildHero(user) {
   <defs>
     <clipPath id="hero-reveal">
       <rect x="56" y="76" width="600" height="58">
-        <animate attributeName="width" values="0;600;600" keyTimes="0;0.1;1" dur="9s" repeatCount="indefinite"/>
+        <animate attributeName="width" values="0;600;600" keyTimes="0;0.1;1" dur="10s" repeatCount="indefinite"/>
       </rect>
     </clipPath>
   </defs>
@@ -123,19 +195,18 @@ function buildHero(user) {
   <rect x="0" y="0" width="960" height="304" rx="10" fill="${PALETTE.black}"/>
   <g font-family="${FONT_STACK}">
     <rect x="32" y="32" width="664" height="240" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
-    <text x="56" y="68" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">ABOUT
-      <animate attributeName="opacity" values="0.35;1;0.6;1;1;0.7;1" keyTimes="0;0.04;0.07;0.1;0.88;0.91;1" dur="9s" repeatCount="indefinite"/>
-    </text>
+    <text x="56" y="68" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">ABOUT${calmFade(0, 0.05)}</text>
     <g clip-path="url(#hero-reveal)">
-      <text x="56" y="122" fill="${PALETTE.white}" font-size="46" font-weight="700">Arya Bagus Permono
-        <animate attributeName="opacity" values="0.4;1;0.75;1;1" keyTimes="0;0.06;0.08;0.12;1" dur="9s" repeatCount="indefinite"/>
-      </text>
+      <text x="56" y="122" fill="${PALETTE.white}" font-size="46" font-weight="700">Arya Bagus Permono${calmFade(0.02, 0.1)}</text>
     </g>
-    <text x="56" y="156" fill="${PALETTE.blue}" font-size="17" font-weight="700">Multimedia Engineer in Surabaya</text>
-    <text x="56" y="190" fill="${PALETTE.white}" fill-opacity="0.82" font-size="14">D4 Teknologi Rekayasa Multimedia, 3rd year at PENS</text>
-    <text x="56" y="214" fill="${PALETTE.white}" fill-opacity="0.72" font-size="13.5">Ex Team Leader &amp; Webmaster of ENT PENS</text>
-    <rect x="56" y="232" width="380" height="26" rx="4" fill="${PALETTE.yellow}"/>
-    <text x="246" y="249.5" text-anchor="middle" fill="${PALETTE.black}" font-size="12" font-weight="700">Open for Internship Jan to Jun 2027, East Java</text>
+    <text x="56" y="156" fill="${PALETTE.blue}" font-size="17" font-weight="700">Multimedia Engineer in Surabaya${calmFade(0.05, 0.13)}</text>
+    <text x="56" y="190" fill="${PALETTE.white}" fill-opacity="0.82" font-size="14">D4 Teknologi Rekayasa Multimedia, 3rd year at PENS${calmFade(0.08, 0.16)}</text>
+    <text x="56" y="214" fill="${PALETTE.white}" fill-opacity="0.72" font-size="13.5">Ex Team Leader &amp; Webmaster of ENT PENS${calmFade(0.1, 0.18)}</text>
+    <g>
+      <rect x="56" y="232" width="380" height="26" rx="4" fill="${PALETTE.yellow}"/>
+      <text x="246" y="249.5" text-anchor="middle" fill="${PALETTE.black}" font-size="12" font-weight="700">Open for Internship Jan to Jun 2027, East Java</text>
+      ${calmFade(0.12, 0.2)}
+    </g>
 
     <rect x="712" y="32" width="216" height="240" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
     ${logoMarkup}
@@ -152,6 +223,7 @@ function buildWork() {
   const badgeX = 908 - badgeW;
   const rows = SELECTED_WORK.map((item, i) => {
     const y = startY + i * (rowH + gap);
+    const delay = 0.02 + i * 0.025;
     return `<g>
       <rect x="32" y="${y}" width="896" height="${rowH}" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
       <rect x="32" y="${y}" width="4" height="${rowH}" rx="1" fill="${item.color}"/>
@@ -159,9 +231,10 @@ function buildWork() {
       <text x="310" y="${y + 27}" fill="${PALETTE.white}" fill-opacity="0.75" font-size="13">${escapeXml(item.focus)}</text>
       <rect x="${badgeX}" y="${y + 10}" width="${badgeW}" height="24" rx="4" fill="${item.color}"/>
       <text x="${badgeX + badgeW / 2}" y="${y + 26}" text-anchor="middle" fill="${item.fg}" font-size="11" font-weight="700">${escapeXml(item.badge)}</text>
+      ${calmFade(delay, delay + 0.06)}
     </g>`;
   }).join("\n    ");
-  const height = startY + SELECTED_WORK.length * (rowH + gap) + 20;
+  const height = startY + SELECTED_WORK.length * (rowH + gap) + 24;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="${height}" viewBox="0 0 960 ${height}" overflow="hidden" role="img" aria-labelledby="title desc">
@@ -170,8 +243,8 @@ function buildWork() {
 
   <rect x="0" y="0" width="960" height="${height}" rx="10" fill="${PALETTE.black}"/>
   <g font-family="${FONT_STACK}">
-    <text x="36" y="48" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">SELECTED WORK</text>
-    <text x="924" y="48" text-anchor="end" fill="${PALETTE.white}" fill-opacity="0.65" font-size="12">Roles and Milestones</text>
+    <text x="36" y="48" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">SELECTED WORK${calmFade(0, 0.05)}</text>
+    <text x="924" y="48" text-anchor="end" fill="${PALETTE.white}" fill-opacity="0.65" font-size="12">Roles and Milestones${calmFade(0.02, 0.07)}</text>
     ${rows}
   </g>
 </svg>
@@ -179,32 +252,45 @@ function buildWork() {
 }
 
 function buildToolbox() {
-  const startY = 74;
-  const rowStep = 46;
+  const startY = 78;
+  const rowStep = 48;
+  const chipH = 32;
   const rows = TOOLBOX.map((group, r) => {
     const y = startY + r * rowStep;
-    let cx = 160;
-    const chips = group.items.map((name) => {
-      const w = Math.max(54, Math.round(name.length * 8.2 + 24));
-      const markup = `<rect x="${cx}" y="${y}" width="${w}" height="32" rx="5" fill="${group.color}"/>
-      <text x="${cx + w / 2}" y="${y + 20.5}" text-anchor="middle" fill="${group.fg}" font-size="12.5" font-weight="700">${escapeXml(name)}</text>`;
-      cx += w + 8;
+    let cx = 148;
+    const chips = group.items.map((item) => {
+      const iconSize = 14;
+      const w = Math.max(64, Math.round(item.name.length * 7.6 + 38));
+      const iconSvg = loadIconMarkup(item.icon, group.fg, iconSize);
+      const markup = `<g>
+        <rect x="${cx}" y="${y}" width="${w}" height="${chipH}" rx="5" fill="${group.color}"/>
+        <g transform="translate(${cx + 10} ${y + (chipH - iconSize) / 2})">${iconSvg}</g>
+        <text x="${cx + 30}" y="${y + 20.5}" fill="${group.fg}" font-size="11.5" font-weight="700">${escapeXml(item.name)}</text>
+      </g>`;
+      cx += w + 7;
       return markup;
-    }).join("\n    ");
-    return `<text x="52" y="${y + 20.5}" fill="${group.color}" font-size="12.5" font-weight="700">${escapeXml(group.label)}</text>
-    ${chips}`;
+    }).join("\n      ");
+    const delay = 0.03 + r * 0.04;
+    return `<g>
+      <text x="52" y="${y + 20.5}" fill="${group.color}" font-size="12" font-weight="700">${escapeXml(group.label)}</text>
+      ${chips}
+      ${calmFade(delay, delay + 0.08)}
+    </g>`;
   }).join("\n    ");
-  const height = startY + TOOLBOX.length * rowStep + 20;
+
+  const cardBottomPad = 28;
+  const cardH = (startY - 30) + TOOLBOX.length * rowStep - (rowStep - chipH) + cardBottomPad;
+  const height = 30 + cardH + 28;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="${height}" viewBox="0 0 960 ${height}" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">Toolbox</title>
-  <desc id="desc">Grouped technologies in flat 5-color Space Grotesk cards.</desc>
+  <desc id="desc">Grouped technologies with official brand logos in flat 5-color Space Grotesk cards.</desc>
 
   <rect x="0" y="0" width="960" height="${height}" rx="10" fill="${PALETTE.black}"/>
   <g font-family="${FONT_STACK}">
-    <rect x="32" y="30" width="896" height="${height - 60}" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
-    <text x="52" y="56" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">TOOLBOX</text>
+    <rect x="32" y="30" width="896" height="${cardH}" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+    <text x="52" y="56" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">TOOLBOX${calmFade(0, 0.05)}</text>
     ${rows}
   </g>
 </svg>
@@ -235,9 +321,11 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
 
   const kpiMarkup = kpis.map((kpi, idx) => {
     const x = 52 + idx * 224;
+    const d = 0.02 + idx * 0.03;
     return `<g>
       <text x="${x}" y="82" fill="${kpi.color}" font-size="32" font-weight="700">${escapeXml(kpi.value)}</text>
       <text x="${x}" y="102" fill="${PALETTE.white}" font-size="11" font-weight="500" letter-spacing="0.8">${escapeXml(kpi.label)}</text>
+      ${calmFade(d, d + 0.07)}
     </g>`;
   }).join("\n    ");
 
@@ -253,6 +341,7 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
       const pct = Math.round((count / totalTaggedRepos) * 100);
       const filled = Math.max(1, Math.round(((count / totalTaggedRepos) / maxLangShare) * segments));
       const fillCol = ACCENT_CYCLE[idx % ACCENT_CYCLE.length];
+      const d = 0.05 + idx * 0.03;
 
       let blocks = "";
       for (let s = 0; s < segments; s += 1) {
@@ -260,24 +349,26 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
         blocks += `<rect x="${bx}" y="${y - 11}" width="${segW}" height="12" rx="1.5" fill="${s < filled ? fillCol : PALETTE.white}" fill-opacity="${s < filled ? 1 : 0.1}"/>`;
       }
 
-      return `<text x="52" y="${y}" fill="${PALETTE.white}" font-size="13" font-weight="700">${escapeXml(language.slice(0, 12))}</text>
+      return `<g>
+      <text x="52" y="${y}" fill="${PALETTE.white}" font-size="13" font-weight="700">${escapeXml(language.slice(0, 12))}</text>
       ${blocks}
-      <text x="908" y="${y}" text-anchor="end" fill="${PALETTE.white}" font-size="12" font-weight="500">${count} repo${count === 1 ? "" : "s"} (${pct}%)</text>`;
+      <text x="908" y="${y}" text-anchor="end" fill="${PALETTE.white}" font-size="12" font-weight="500">${count} repo${count === 1 ? "" : "s"} (${pct}%)</text>
+      ${calmFade(d, d + 0.08)}
+    </g>`;
     }).join("\n    ")
     : `<text x="52" y="186" fill="${PALETTE.white}" font-size="12">No public language data</text>`;
 
-  // Full-year contribution matrix aligned 1:1 with GitHub & building-stats.html (Sun=0..Sat=6)
+  // Full-width 52-week x 7-day calendar with BIG legible cells & ALL 7 weekday labels
   const sortedDays = [...days].sort((a, b) => a.date.localeCompare(b.date));
   const firstOfYear = new Date(Date.UTC(year, 0, 1));
   const firstWeekday = firstOfYear.getUTCDay();
   const weekCount = Math.ceil((sortedDays.length + firstWeekday) / 7);
   const maxDayCount = Math.max(1, ...sortedDays.map((d) => d.contributionCount));
-  const cellSize = 8;
+  const cellSize = 12;
   const cellGap = 3;
   const pitch = cellSize + cellGap;
-  const gridX = 90;
-  const gridY = 426;
-  const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const gridX = 94;
+  const gridY = 414;
 
   let monthLabelsMarkup = "";
   for (let month = 0; month < 12; month += 1) {
@@ -286,15 +377,13 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
     const weekCol = Math.floor((dayOfYear + firstWeekday) / 7);
     if (weekCol < weekCount) {
       const mx = gridX + weekCol * pitch;
-      monthLabelsMarkup += `<text x="${mx}" y="${gridY - 10}" fill="${PALETTE.white}" fill-opacity="0.7" font-size="9.5" font-weight="600">${MONTH_NAMES[month]}</text>`;
+      monthLabelsMarkup += `<text x="${mx}" y="${gridY - 12}" fill="${PALETTE.white}" fill-opacity="0.78" font-size="10.5" font-weight="700">${MONTH_NAMES[month]}</text>`;
     }
   }
 
-  const weekdayLabelsMarkup = [
-    { row: 1, label: "Mon" },
-    { row: 3, label: "Wed" },
-    { row: 5, label: "Fri" },
-  ].map(({ row, label }) => `<text x="${gridX - 10}" y="${gridY + row * pitch + 7}" text-anchor="end" fill="${PALETTE.white}" fill-opacity="0.6" font-size="9">${label}</text>`).join("\n    ");
+  const weekdayLabelsMarkup = DAY_NAMES.map((label, row) => (
+    `<text x="${gridX - 10}" y="${gridY + row * pitch + 9.5}" text-anchor="end" fill="${PALETTE.white}" fill-opacity="0.68" font-size="9.5" font-weight="500">${label}</text>`
+  )).join("\n    ");
 
   let gridCells = "";
   sortedDays.forEach((day) => {
@@ -306,13 +395,13 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
     const cy = gridY + row * pitch;
     const count = day.contributionCount;
     let fill = PALETTE.white;
-    let opacity = 0.08;
+    let opacity = 0.09;
     if (count > 0) {
       const ratio = count / maxDayCount;
       fill = ratio >= 0.65 ? PALETTE.red : ratio >= 0.32 ? PALETTE.yellow : PALETTE.blue;
       opacity = 1;
     }
-    gridCells += `<rect x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" rx="1.5" fill="${fill}" fill-opacity="${opacity}"/>`;
+    gridCells += `<rect x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" rx="2" fill="${fill}" fill-opacity="${opacity}"/>`;
   });
 
   const scope = isCalendar ? `${year} Contribution Calendar` : "Public Repository Snapshot";
@@ -336,11 +425,11 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   };
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="612" viewBox="0 0 960 612" overflow="hidden" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="632" viewBox="0 0 960 632" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">GitHub Telemetry for ${escapeXml(user.login)}</title>
-  <desc id="desc">Flat KPI strip, segmented language block meters, and 26-week activity matrix.</desc>
+  <desc id="desc">Flat KPI strip, segmented language block meters, and full-year 7-day activity calendar.</desc>
 
-  <rect x="0" y="0" width="960" height="612" rx="10" fill="${PALETTE.black}"/>
+  <rect x="0" y="0" width="960" height="632" rx="10" fill="${PALETTE.black}"/>
 
   <g font-family="${FONT_STACK}">
     <rect x="32" y="32" width="896" height="90" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
@@ -355,22 +444,23 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   </g>
 
   <g font-family="${FONT_STACK}">
-    <rect x="32" y="356" width="896" height="234" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+    <rect x="32" y="356" width="896" height="248" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
     <text x="52" y="382" fill="${PALETTE.yellow}" font-size="11" font-weight="700" letter-spacing="1">${year} CONTRIBUTION CALENDAR</text>
     ${monthLabelsMarkup}
     ${weekdayLabelsMarkup}
     ${gridCells}
 
-    <line x1="686" y1="394" x2="686" y2="554" stroke="${PALETTE.white}" stroke-opacity="0.16" stroke-width="1"/>
+    <line x1="52" y1="538" x2="908" y2="538" stroke="${PALETTE.white}" stroke-opacity="0.14" stroke-width="1"/>
 
-    <text x="714" y="408" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">THIS YEAR</text>
-    <text x="714" y="440" fill="${PALETTE.white}" font-size="25" font-weight="700">${totalYearContributions}</text>
-
-    <text x="714" y="472" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">ACTIVE DAYS</text>
-    <text x="714" y="504" fill="${PALETTE.blue}" font-size="25" font-weight="700">${activeDays} days</text>
-
-    <text x="714" y="534" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">LONGEST STREAK</text>
-    <text x="714" y="564" fill="${PALETTE.yellow}" font-size="22" font-weight="700">${longestStreak} days</text>
+    <g>
+      <text x="52" y="562" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">THIS YEAR</text>
+      <text x="52" y="586" fill="${PALETTE.white}" font-size="22" font-weight="700">${totalYearContributions} contributions</text>
+      <text x="370" y="562" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">ACTIVE DAYS</text>
+      <text x="370" y="586" fill="${PALETTE.blue}" font-size="22" font-weight="700">${activeDays} days</text>
+      <text x="640" y="562" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">LONGEST STREAK</text>
+      <text x="640" y="586" fill="${PALETTE.yellow}" font-size="22" font-weight="700">${longestStreak} days</text>
+      ${calmFade(0.12, 0.22)}
+    </g>
   </g>
 </svg>
 `;
@@ -490,4 +580,4 @@ fs.writeFileSync(path.join(outputDir, "profile-work.svg"), buildWork(), "utf8");
 fs.writeFileSync(path.join(outputDir, "profile-toolbox.svg"), buildToolbox(), "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-stats.svg"), svg, "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-data.json"), `${JSON.stringify(data)}\n`, "utf8");
-console.log(`Generated unified 5-color Space Grotesk SVGs (${data.scope}).`);
+console.log(`Generated unified 5-color SVGs with official logos & 7-day calendar (${data.scope}).`);
