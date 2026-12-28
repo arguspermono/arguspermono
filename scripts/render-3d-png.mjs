@@ -6,10 +6,7 @@ const htmlPath = path.resolve("viz/stats-3d.html");
 const dataPath = path.resolve("assets/gundam-data.json");
 const outputPath = path.resolve("assets/stats-3d.png");
 const svgPaths = [
-  path.resolve("assets/gundam-hero.svg"),
-  path.resolve("assets/gundam-stack.svg"),
   path.resolve("assets/gundam-stats.svg"),
-  path.resolve("assets/gundam-builds.svg"),
 ];
 const html = fs.readFileSync(htmlPath, "utf8");
 const data = JSON.stringify(JSON.parse(fs.readFileSync(dataPath, "utf8"))).replace(/</g, "\\u003c");
