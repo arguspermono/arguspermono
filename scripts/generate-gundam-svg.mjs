@@ -32,7 +32,7 @@ const TOOLBOX = [
   { label: "Web & App", color: PALETTE.blue, fg: PALETTE.white, items: ["PHP", "Laravel", "Python", "FastAPI", "React", "Vue", "Tailwind", "Flutter"] },
   { label: "Data & AI", color: PALETTE.yellow, fg: PALETTE.black, items: ["MySQL", "PostgreSQL", "Supabase", "OpenCV", "TensorFlow", "PyTorch"] },
   { label: "Game & 3D", color: PALETTE.white, fg: PALETTE.black, items: ["Unity", "C#", "C++", "Blender", "WebAR"] },
-  { label: "IoT & Cloud", color: PALETTE.red, fg: PALETTE.white, items: ["Arduino", "ESP32", "Docker", "Google Cloud", "Git"] },
+  { label: "IoT & Cloud", color: PALETTE.red, fg: PALETTE.white, items: ["Arduino", "ESP32", "Google Cloud", "Git"] },
 ];
 
 const headers = {
@@ -115,7 +115,7 @@ function buildHero(user) {
     <text x="56" y="68" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">ABOUT</text>
     <text x="56" y="122" fill="${PALETTE.white}" font-size="46" font-weight="700">Arya Bagus Permono</text>
     <text x="56" y="156" fill="${PALETTE.blue}" font-size="17" font-weight="700">Multimedia Engineer in Surabaya</text>
-    <text x="56" y="190" fill="${PALETTE.white}" fill-opacity="0.82" font-size="14">D4 Teknologi Rekayasa Multimedia, Year 3 at PENS Surabaya</text>
+    <text x="56" y="190" fill="${PALETTE.white}" fill-opacity="0.82" font-size="14">D4 Teknologi Rekayasa Multimedia, 3rd year at PENS</text>
     <text x="56" y="214" fill="${PALETTE.white}" fill-opacity="0.72" font-size="13.5">Former Chair &amp; Webmaster of ENT PENS and Backend Intern at PT Prima Visi Globalindo</text>
     <rect x="56" y="232" width="380" height="26" rx="4" fill="${PALETTE.yellow}"/>
     <text x="246" y="249.5" text-anchor="middle" fill="${PALETTE.black}" font-size="12" font-weight="700">Open for Internship Jan to Jun 2027, East Java</text>
@@ -295,11 +295,11 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   };
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="596" viewBox="0 0 960 596" overflow="hidden" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="612" viewBox="0 0 960 612" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">GitHub Telemetry for ${escapeXml(user.login)}</title>
   <desc id="desc">Flat KPI strip, segmented language block meters, and 26-week activity matrix.</desc>
 
-  <rect x="0" y="0" width="960" height="596" rx="10" fill="${PALETTE.black}"/>
+  <rect x="0" y="0" width="960" height="612" rx="10" fill="${PALETTE.black}"/>
 
   <g font-family="${FONT_STACK}">
     <rect x="32" y="32" width="896" height="90" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
@@ -314,7 +314,7 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   </g>
 
   <g font-family="${FONT_STACK}">
-    <rect x="32" y="356" width="896" height="218" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+    <rect x="32" y="356" width="896" height="234" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
     <text x="52" y="382" fill="${PALETTE.yellow}" font-size="11" font-weight="700" letter-spacing="1">ACTIVITY 26 WEEKS</text>
     ${gridCells}
 
