@@ -17,5 +17,9 @@
 </p>
 
 <p align="center">
-  <img src="./assets/gundam-builds.svg" width="100%" alt="Active Builds" />
+  <a href="./viz/stats-3d.html"><img src="./assets/stats-3d.png" width="100%" alt="Interactive Three.js Contribution City" /></a>
+</p>
+
+<p align="center">
+  <img src="./assets/gundam-builds.svg" width="100%" alt="Active Builds and Milestones" />
 </p>

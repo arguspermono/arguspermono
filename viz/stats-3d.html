@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#070B14" />
+  <meta name="theme-color" content="#0B0F19" />
   <title>arguspermono Contribution City</title>
   <style>
     :root {
@@ -11,31 +11,37 @@
       font-family: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
     }
     * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #070B14; }
-    canvas { display: block; width: 100%; height: 100%; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #0B0F19; }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    canvas.hovering { cursor: pointer; }
     .hud {
-      position: fixed; z-index: 2; top: 20px; left: 20px; width: min(460px, calc(100vw - 40px));
-      padding: 14px 18px; color: #F4F6F8; background: rgb(15 23 42 / 94%);
-      border: 1px solid #263449; border-left: 3px solid #2563EB; border-radius: 6px;
-      box-shadow: 0 12px 36px rgb(0 0 0 / 40%); pointer-events: none;
+      position: fixed; z-index: 2; top: 20px; left: 20px; width: min(468px, calc(100vw - 40px));
+      padding: 14px 18px; color: #F4F6F8; background: rgb(17 24 39 / 94%);
+      border-left: 3px solid #2563EB; border-radius: 6px; pointer-events: none;
     }
-    .tag { color: #FACC15; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    .title { margin-top: 5px; font-size: 16px; font-weight: 700; letter-spacing: .02em; color: #F4F6F8; }
+    .tag { color: #FACC15; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .title { margin-top: 4px; font-size: 16px; font-weight: 700; color: #F4F6F8; }
     .meta { margin-top: 6px; color: #94A3B8; font-size: 10.5px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .telemetry {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-      gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #263449;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+      gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #1E293B;
     }
     .metric { color: #64748B; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
     .metric strong { display: block; margin-top: 3px; color: #F4F6F8; font-size: 15px; font-weight: 700; }
     .legend {
       position: fixed; right: 20px; bottom: 20px; z-index: 2; display: flex; gap: 14px;
-      padding: 9px 14px; color: #CBD5E1; background: rgb(15 23 42 / 92%);
-      border: 1px solid #263449; border-radius: 6px; font-size: 10px; pointer-events: none;
+      padding: 9px 14px; color: #CBD5E1; background: rgb(17 24 39 / 92%);
+      border-radius: 6px; font-size: 10px; pointer-events: none;
     }
     .legend span::before {
       content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
-      background: var(--swatch); border-radius: 1px; vertical-align: -1px;
+      background: var(--swatch); border-radius: 2px; vertical-align: -1px;
+    }
+    #tooltip {
+      position: fixed; z-index: 3; pointer-events: none; display: none;
+      padding: 6px 10px; border-radius: 4px; background: #111827; color: #F4F6F8;
+      border-left: 2px solid #FACC15; font-size: 10.5px; white-space: nowrap;
+      transform: translate(12px, -34px);
     }
     #error {
       position: fixed; inset: auto 20px 20px; z-index: 4; display: none;
@@ -57,11 +63,11 @@
     <div class="title">GitHub Activity <span id="year">2026</span></div>
     <div class="meta" id="info">Drag to orbit · Scroll to zoom · Hover a pillar</div>
     <div class="telemetry">
-      <div class="metric">Repos<strong id="repos">-</strong></div>
+      <div class="metric">Commits<strong id="commits">-</strong></div>
       <div class="metric">Pull Reqs<strong id="pullRequests">-</strong></div>
-      <div class="metric" id="commitsMetric">Commits<strong id="commits">-</strong></div>
-      <div class="metric" id="streakMetric">Streak<strong id="streak">-</strong></div>
-      <div class="metric" id="extraMetric"><span id="extraLabel">Languages</span><strong id="extraValue">-</strong></div>
+      <div class="metric">Repos<strong id="repos">-</strong></div>
+      <div class="metric" id="streakMetric">Longest<strong id="streak">-</strong></div>
+      <div class="metric" id="activeMetric">Active<strong id="activeDays">-</strong></div>
     </div>
   </header>
 
@@ -71,6 +77,7 @@
     <span style="--swatch:#FACC15">Mid</span>
     <span style="--swatch:#EF4444">High</span>
   </aside>
+  <div id="tooltip" role="status"></div>
   <div id="error" role="alert"></div>
 
   <script type="module">
@@ -78,6 +85,7 @@
     import { OrbitControls } from "https://unpkg.com/three@0.169.0/examples/jsm/controls/OrbitControls.js";
 
     const info = document.getElementById("info");
+    const tooltip = document.getElementById("tooltip");
     const errorBox = document.getElementById("error");
     const palette = ["#1E293B", "#2563EB", "#FACC15", "#EF4444"];
     const defaultHint = "Drag to orbit · Scroll to zoom · Hover a pillar";
@@ -91,34 +99,27 @@
       }
 
       document.getElementById("year").textContent = data.year;
-      document.getElementById("repos").textContent = data.publicRepos;
-      document.getElementById("pullRequests").textContent = data.pullRequests;
       document.getElementById("commits").textContent = data.commits;
-      if (data.commits === 0) {
-        document.getElementById("commits").style.color = "#94A3B8";
-      }
+      document.getElementById("pullRequests").textContent = data.pullRequests;
+      document.getElementById("repos").textContent = data.publicRepos;
 
-      if (data.streak > 1) {
-        document.getElementById("streak").textContent = `${data.streak}d`;
+      if (data.longestStreak > 1) {
+        document.getElementById("streak").textContent = `${data.longestStreak}d`;
       } else {
         document.getElementById("streakMetric").remove();
       }
 
-      if (data.stars > 0) {
-        document.getElementById("extraLabel").textContent = "Stars";
-        document.getElementById("extraValue").textContent = data.stars;
-      } else if (typeof data.languageCount === "number") {
-        document.getElementById("extraLabel").textContent = "Languages";
-        document.getElementById("extraValue").textContent = data.languageCount;
+      if (typeof data.activeDays === "number" && data.activeDays > 0) {
+        document.getElementById("activeDays").textContent = `${data.activeDays}d`;
       } else {
-        document.getElementById("extraMetric").remove();
+        document.getElementById("activeMetric").remove();
       }
 
       info.textContent = defaultHint;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color("#070B14");
-      scene.fog = new THREE.Fog("#070B14", 24, 58);
+      scene.background = new THREE.Color("#0B0F19");
+      scene.fog = new THREE.Fog("#0B0F19", 26, 60);
 
       const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
       const dates = data.contributionDays;
@@ -127,35 +128,35 @@
       const cityWidth = weekCount * 0.49;
       const centerX = ((weekCount - 1) * 0.49) / 2;
       const centerZ = 1.47;
-      camera.position.set(centerX + 2.5, cityWidth * 0.62, cityWidth * 0.84);
+      camera.position.set(centerX + 2.5, cityWidth * 0.60, cityWidth * 0.82);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
       renderer.setSize(innerWidth, innerHeight);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.25;
+      renderer.toneMappingExposure = 1.2;
       document.body.appendChild(renderer.domElement);
 
       const controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(centerX, 0.1, centerZ);
+      controls.target.set(centerX, 0.2, centerZ);
       controls.enableDamping = true;
       controls.minPolarAngle = 0.35;
       controls.maxPolarAngle = 1.35;
       controls.minDistance = 12;
       controls.maxDistance = 54;
 
-      scene.add(new THREE.HemisphereLight("#F4F6F8", "#0F172A", 2.1));
-      const keyLight = new THREE.DirectionalLight("#F4F6F8", 3.2);
+      scene.add(new THREE.HemisphereLight("#F4F6F8", "#111827", 2.1));
+      const keyLight = new THREE.DirectionalLight("#F4F6F8", 3.0);
       keyLight.position.set(-8, 24, 10);
       scene.add(keyLight);
-      const accentLight = new THREE.PointLight("#2563EB", 38, 46);
+      const accentLight = new THREE.PointLight("#2563EB", 32, 44);
       accentLight.position.set(centerX + 12, 12, -8);
       scene.add(accentLight);
 
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(100, 70),
-        new THREE.MeshStandardMaterial({ color: "#0F172A", roughness: 0.88, metalness: 0.18 }),
+        new THREE.MeshStandardMaterial({ color: "#111827", roughness: 0.92, metalness: 0.08 }),
       );
       floor.rotation.x = -Math.PI / 2;
       floor.position.set(centerX, -0.12, centerZ + 1.5);
@@ -163,41 +164,33 @@
 
       const grid = new THREE.GridHelper(56, 56, "#2563EB", "#1E293B");
       grid.position.set(centerX, -0.1, centerZ + 1.5);
-      grid.material.opacity = 0.42;
+      grid.material.opacity = 0.35;
       grid.material.transparent = true;
       scene.add(grid);
 
-      const orbit = new THREE.Mesh(
-        new THREE.TorusGeometry(cityWidth / 2 + 1.25, 0.055, 6, 112),
-        new THREE.MeshStandardMaterial({ color: "#2563EB", roughness: 0.48, metalness: 0.35 }),
-      );
-      orbit.rotation.x = Math.PI / 2;
-      orbit.scale.y = 0.36;
-      orbit.position.set(centerX, 0.025, centerZ);
-      scene.add(orbit);
-
       const buildings = [];
       const maxCount = Math.max(1, ...dates.map((day) => day.contributionCount));
-      const boxGeometry = new THREE.BoxGeometry(0.32, 1, 0.32);
+      const boxGeometry = new THREE.BoxGeometry(0.33, 1, 0.33);
       for (const day of dates) {
         const date = new Date(`${day.date}T00:00:00Z`);
         const dayOfYear = Math.floor((date - firstDay) / 86400000);
         const week = Math.floor((dayOfYear + firstDay.getUTCDay()) / 7);
         const weekday = date.getUTCDay();
         const amount = day.contributionCount;
-        const height = amount === 0 ? 0.09 : 0.24 + (amount / maxCount) * 2.55;
+        const height = amount === 0 ? 0.09 : 0.28 + (amount / maxCount) * 2.85;
         const intensity = amount === 0 ? 0 : Math.min(3, Math.ceil((amount / maxCount) * 3));
+        const baseEmissive = amount ? 0.06 : 0;
         const material = new THREE.MeshStandardMaterial({
           color: palette[intensity],
-          roughness: 0.42,
-          metalness: 0.28,
+          roughness: 0.55,
+          metalness: 0.12,
           emissive: palette[intensity],
-          emissiveIntensity: amount ? 0.08 : 0,
+          emissiveIntensity: baseEmissive,
         });
         const building = new THREE.Mesh(boxGeometry, material);
         building.scale.y = height;
         building.position.set(week * 0.49, height / 2, weekday * 0.49);
-        building.userData = { date: day.date, count: amount };
+        building.userData = { date: day.date, count: amount, baseEmissive };
         scene.add(building);
         buildings.push(building);
       }
@@ -206,15 +199,16 @@
       const maxMonth = Math.max(1, ...monthTotals);
       monthTotals.forEach((count, month) => {
         if (count === 0) return;
-        const height = 0.32 + (count / maxMonth) * 3.6;
+        const height = 0.34 + (count / maxMonth) * 3.8;
+        const baseEmissive = 0.1;
         const pillar = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.12, 0.21, height, 6),
+          new THREE.CylinderGeometry(0.12, 0.2, height, 6),
           new THREE.MeshStandardMaterial({
             color: "#FACC15",
             emissive: "#FACC15",
-            emissiveIntensity: 0.14,
-            metalness: 0.42,
-            roughness: 0.32,
+            emissiveIntensity: baseEmissive,
+            metalness: 0.22,
+            roughness: 0.42,
           }),
         );
         const firstOfMonth = new Date(Date.UTC(data.year, month, 1));
@@ -224,6 +218,7 @@
         pillar.userData = {
           month: firstOfMonth.toLocaleString("en", { month: "long", timeZone: "UTC" }),
           count,
+          baseEmissive,
         };
         scene.add(pillar);
         buildings.push(pillar);
@@ -231,9 +226,18 @@
 
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2(-2, -2);
+      const clientPos = { x: 0, y: 0 };
+      let hoveredMesh = null;
+
       addEventListener("pointermove", (event) => {
+        clientPos.x = event.clientX;
+        clientPos.y = event.clientY;
         pointer.x = (event.clientX / innerWidth) * 2 - 1;
         pointer.y = -(event.clientY / innerHeight) * 2 + 1;
+      });
+      addEventListener("pointerleave", () => {
+        pointer.set(-2, -2);
+        tooltip.style.display = "none";
       });
       addEventListener("resize", () => {
         camera.aspect = innerWidth / innerHeight;
@@ -247,14 +251,31 @@
         controls.update();
         raycaster.setFromCamera(pointer, camera);
         const hit = raycaster.intersectObjects(buildings, false)[0];
+
+        if (hoveredMesh && (!hit || hit.object !== hoveredMesh)) {
+          hoveredMesh.material.emissiveIntensity = hoveredMesh.userData.baseEmissive;
+          hoveredMesh = null;
+        }
+
         if (hit) {
-          const item = hit.object.userData;
-          info.textContent = item.date
+          hoveredMesh = hit.object;
+          hoveredMesh.material.emissiveIntensity = Math.max(0.32, hoveredMesh.userData.baseEmissive + 0.25);
+          renderer.domElement.classList.add("hovering");
+          const item = hoveredMesh.userData;
+          const label = item.date
             ? `${item.date} · ${item.count} contribution${item.count === 1 ? "" : "s"}`
             : `${item.month} · ${item.count} contributions`;
+          info.textContent = label;
+          tooltip.textContent = label;
+          tooltip.style.left = `${clientPos.x}px`;
+          tooltip.style.top = `${clientPos.y}px`;
+          tooltip.style.display = "block";
         } else {
+          renderer.domElement.classList.remove("hovering");
           info.textContent = defaultHint;
+          tooltip.style.display = "none";
         }
+
         renderer.render(scene, camera);
         frameCount += 1;
         if (frameCount === 10) window.__SCENE_READY__ = true;
