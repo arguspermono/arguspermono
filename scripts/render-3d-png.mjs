@@ -6,6 +6,9 @@ const htmlPath = path.resolve("building-stats.html");
 const dataPath = path.resolve("assets/gundam-data.json");
 const outputPath = path.resolve("assets/stats-3d.png");
 const svgPaths = [
+  path.resolve("assets/profile-hero.svg"),
+  path.resolve("assets/profile-work.svg"),
+  path.resolve("assets/profile-toolbox.svg"),
   path.resolve("assets/gundam-stats.svg"),
 ];
 const html = fs.readFileSync(htmlPath, "utf8");

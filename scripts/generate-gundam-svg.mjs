@@ -6,7 +6,7 @@ const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
 const generatedAt = new Date();
 const year = generatedAt.getUTCFullYear();
 
-// Strict 5-color palette: Black, White, Blue, Red, Yellow (no extra grays, no blue top border)
+// Strict 5-color palette: Black, White, Blue, Red, Yellow
 const PALETTE = {
   black: "#000000",
   white: "#FFFFFF",
@@ -17,6 +17,23 @@ const PALETTE = {
 
 const FONT_STACK = "'Space Grotesk', ui-sans-serif, system-ui, sans-serif";
 const ACCENT_CYCLE = [PALETTE.blue, PALETTE.yellow, PALETTE.white, PALETTE.red];
+
+const SELECTED_WORK = [
+  { name: "PT Prima Visi Globalindo", focus: "Backend engineering and API systems", badge: "Backend Intern", color: PALETTE.white, fg: PALETTE.black },
+  { name: "ENT PENS", focus: "Organization leadership and campus web", badge: "Chair & Webmaster", color: PALETTE.yellow, fg: PALETTE.black },
+  { name: "WarNet", focus: "Civic ticketing and receipt OCR", badge: "STACK 2026 Semifinalist", color: PALETTE.blue, fg: PALETTE.white },
+  { name: "MediaPENS & ENT Crews", focus: "Campus media and WebAR experience", badge: "PCFEST 2026 3rd Place", color: PALETTE.blue, fg: PALETTE.white },
+  { name: "Aura Agent", focus: "Multimodal claim verification", badge: "Cloud Run & Vertex AI", color: PALETTE.white, fg: PALETTE.black },
+  { name: "MBG Arcade", focus: "Unity game and Arduino serial link", badge: "Hardware Controller", color: PALETTE.yellow, fg: PALETTE.black },
+  { name: "ParkCore", focus: "IoT smart parking digital twin", badge: "3D Simulator", color: PALETTE.red, fg: PALETTE.white },
+];
+
+const TOOLBOX = [
+  { label: "Web & App", color: PALETTE.blue, fg: PALETTE.white, items: ["PHP", "Laravel", "Python", "FastAPI", "React", "Vue", "Tailwind", "Flutter"] },
+  { label: "Data & AI", color: PALETTE.yellow, fg: PALETTE.black, items: ["MySQL", "PostgreSQL", "Supabase", "OpenCV", "TensorFlow", "PyTorch"] },
+  { label: "Game & 3D", color: PALETTE.white, fg: PALETTE.black, items: ["Unity", "C#", "C++", "Blender", "WebAR"] },
+  { label: "IoT & Cloud", color: PALETTE.red, fg: PALETTE.white, items: ["Arduino", "ESP32", "Docker", "Google Cloud", "Git"] },
+];
 
 const headers = {
   Accept: "application/vnd.github+json",
@@ -73,6 +90,108 @@ function monthTotals(days) {
     if (date.getUTCFullYear() === year) totals[date.getUTCMonth()] += day.contributionCount;
   }
   return totals;
+}
+
+function loadLogoDataUri() {
+  const logoPath = path.resolve("assets/img/logo-w.png");
+  if (!fs.existsSync(logoPath)) return null;
+  return `data:image/png;base64,${fs.readFileSync(logoPath).toString("base64")}`;
+}
+
+function buildHero(user) {
+  const logoUri = loadLogoDataUri();
+  const logoMarkup = logoUri
+    ? `<image href="${logoUri}" x="736" y="76" width="152" height="152" preserveAspectRatio="xMidYMid meet"/>`
+    : `<text x="812" y="160" text-anchor="middle" fill="${PALETTE.white}" font-size="34" font-weight="700">ARGS</text>`;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="304" viewBox="0 0 960 304" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Arya Bagus Permono</title>
+  <desc id="desc">Profile header and availability summary for Arya Bagus Permono.</desc>
+
+  <rect x="0" y="0" width="960" height="304" rx="10" fill="${PALETTE.black}"/>
+  <g font-family="${FONT_STACK}">
+    <rect x="32" y="32" width="664" height="240" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+    <text x="56" y="68" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">ABOUT</text>
+    <text x="56" y="122" fill="${PALETTE.white}" font-size="46" font-weight="700">Arya Bagus Permono</text>
+    <text x="56" y="156" fill="${PALETTE.blue}" font-size="17" font-weight="700">Multimedia Engineer in Surabaya</text>
+    <text x="56" y="190" fill="${PALETTE.white}" fill-opacity="0.82" font-size="14">D4 Teknologi Rekayasa Multimedia, Year 3 at PENS Surabaya</text>
+    <text x="56" y="214" fill="${PALETTE.white}" fill-opacity="0.72" font-size="13.5">Former Chair &amp; Webmaster of ENT PENS and Backend Intern at PT Prima Visi Globalindo</text>
+    <rect x="56" y="232" width="380" height="26" rx="4" fill="${PALETTE.yellow}"/>
+    <text x="246" y="249.5" text-anchor="middle" fill="${PALETTE.black}" font-size="12" font-weight="700">Open for Internship Jan to Jun 2027, East Java</text>
+
+    <rect x="712" y="32" width="216" height="240" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+    ${logoMarkup}
+  </g>
+</svg>
+`;
+}
+
+function buildWork() {
+  const rowH = 44;
+  const gap = 8;
+  const startY = 76;
+  const badgeW = 196;
+  const badgeX = 908 - badgeW;
+  const rows = SELECTED_WORK.map((item, i) => {
+    const y = startY + i * (rowH + gap);
+    return `<g>
+      <rect x="32" y="${y}" width="896" height="${rowH}" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+      <rect x="32" y="${y}" width="4" height="${rowH}" rx="1" fill="${item.color}"/>
+      <text x="54" y="${y + 27}" fill="${PALETTE.white}" font-size="14" font-weight="700">${escapeXml(item.name)}</text>
+      <text x="310" y="${y + 27}" fill="${PALETTE.white}" fill-opacity="0.75" font-size="13">${escapeXml(item.focus)}</text>
+      <rect x="${badgeX}" y="${y + 10}" width="${badgeW}" height="24" rx="4" fill="${item.color}"/>
+      <text x="${badgeX + badgeW / 2}" y="${y + 26}" text-anchor="middle" fill="${item.fg}" font-size="11" font-weight="700">${escapeXml(item.badge)}</text>
+    </g>`;
+  }).join("\n    ");
+  const height = startY + SELECTED_WORK.length * (rowH + gap) + 20;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${height}" viewBox="0 0 960 ${height}" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Selected Work</title>
+  <desc id="desc">Selected roles, competition milestones, and engineering projects.</desc>
+
+  <rect x="0" y="0" width="960" height="${height}" rx="10" fill="${PALETTE.black}"/>
+  <g font-family="${FONT_STACK}">
+    <text x="36" y="48" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">SELECTED WORK</text>
+    <text x="924" y="48" text-anchor="end" fill="${PALETTE.white}" fill-opacity="0.65" font-size="12">Roles and Milestones</text>
+    ${rows}
+  </g>
+</svg>
+`;
+}
+
+function buildToolbox() {
+  const startY = 74;
+  const rowStep = 46;
+  const rows = TOOLBOX.map((group, r) => {
+    const y = startY + r * rowStep;
+    let cx = 160;
+    const chips = group.items.map((name) => {
+      const w = Math.max(54, Math.round(name.length * 8.2 + 24));
+      const markup = `<rect x="${cx}" y="${y}" width="${w}" height="32" rx="5" fill="${group.color}"/>
+      <text x="${cx + w / 2}" y="${y + 20.5}" text-anchor="middle" fill="${group.fg}" font-size="12.5" font-weight="700">${escapeXml(name)}</text>`;
+      cx += w + 8;
+      return markup;
+    }).join("\n    ");
+    return `<text x="52" y="${y + 20.5}" fill="${group.color}" font-size="12.5" font-weight="700">${escapeXml(group.label)}</text>
+    ${chips}`;
+  }).join("\n    ");
+  const height = startY + TOOLBOX.length * rowStep + 20;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${height}" viewBox="0 0 960 ${height}" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">Toolbox</title>
+  <desc id="desc">Grouped technologies in flat 5-color Space Grotesk cards.</desc>
+
+  <rect x="0" y="0" width="960" height="${height}" rx="10" fill="${PALETTE.black}"/>
+  <g font-family="${FONT_STACK}">
+    <rect x="32" y="30" width="896" height="${height - 60}" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+    <text x="52" y="56" fill="${PALETTE.yellow}" font-size="12" font-weight="700" letter-spacing="1.2">TOOLBOX</text>
+    ${rows}
+  </g>
+</svg>
+`;
 }
 
 function buildStats({ user, repos, stars, pullRequests, commits, days, dataSource }) {
@@ -175,7 +294,6 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
     generatedAt: generatedAt.toISOString(),
   };
 
-  // No blue top border bar, strict 5-color palette, Space Grotesk
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="596" viewBox="0 0 960 596" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">GitHub Telemetry for ${escapeXml(user.login)}</title>
@@ -324,6 +442,9 @@ const { svg, data } = buildStats({
 
 const outputDir = path.resolve("assets");
 fs.mkdirSync(outputDir, { recursive: true });
+fs.writeFileSync(path.join(outputDir, "profile-hero.svg"), buildHero(user), "utf8");
+fs.writeFileSync(path.join(outputDir, "profile-work.svg"), buildWork(), "utf8");
+fs.writeFileSync(path.join(outputDir, "profile-toolbox.svg"), buildToolbox(), "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-stats.svg"), svg, "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-data.json"), `${JSON.stringify(data)}\n`, "utf8");
-console.log(`Generated 5-color Space Grotesk assets/gundam-stats.svg (${data.scope}).`);
+console.log(`Generated unified 5-color Space Grotesk SVGs (${data.scope}).`);
