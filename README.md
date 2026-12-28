@@ -1,92 +1,90 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/img/logo-w.png" />
-    <img src="./assets/img/logo-b.png" width="76" alt="ARGS Logo" />
+    <img src="./assets/img/logo-b.png" width="68" alt="ARGS Logo" />
   </picture>
 </p>
 
 <h1 align="center">Arya Bagus Permono</h1>
 
 <p align="center">
-  Multimedia Engineer · Backend, Mobile, Unity &amp; 3D · Surabaya, ID
+  Multimedia Engineer · Backend, Unity, AI &amp; IoT · Surabaya, ID
 </p>
 
 <p align="center">
-  <a href="https://www.aryabaguspermono.my.id/"><img src="https://img.shields.io/badge/aryabaguspermono.my.id-0B0F19?style=flat&logo=googlechrome&logoColor=FACC15" alt="Portfolio aryabaguspermono.my.id" /></a>
-  <a href="https://www.instagram.com/argus_.10/"><img src="https://img.shields.io/badge/%40argus__.10-E4405F?style=flat&logo=instagram&logoColor=white" alt="Instagram @argus_.10" /></a>
-  <a href="https://argusknight10.itch.io/"><img src="https://img.shields.io/badge/argusknight10-FA5C5C?style=flat&logo=itch.io&logoColor=white" alt="itch.io argusknight10" /></a>
+  <a href="https://www.aryabaguspermono.my.id/"><img src="https://img.shields.io/badge/Portfolio-aryabaguspermono.my.id-111827?style=flat-square&labelColor=FACC15&logo=googlechrome&logoColor=0B0F19" alt="Portfolio" /></a>
+  <a href="https://www.instagram.com/argus_.10/"><img src="https://img.shields.io/badge/Instagram-%40argus__.10-111827?style=flat-square&labelColor=EF4444&logo=instagram&logoColor=F4F6F8" alt="Instagram" /></a>
+  <a href="https://argusknight10.itch.io/"><img src="https://img.shields.io/badge/itch.io-argusknight10-111827?style=flat-square&labelColor=2563EB&logo=itch.io&logoColor=F4F6F8" alt="itch.io" /></a>
 </p>
 
 ---
 
-## About
+## (01) About
 
-- Third-year **D4 Teknologi Rekayasa Multimedia** student at **PENS Surabaya**.
-- Former **Chairman & Webmaster** of **ENT PENS** (2024–2026) and former **Backend Intern** at **PT Prima Visi Globalindo**.
-- **Open for a 6-month internship (Jan–Jun 2027, East Java)** in Backend / Full-Stack, Unity Game Dev, AI/CV, or IoT/AR.
+Third-year **D4 Teknologi Rekayasa Multimedia** student at **PENS Surabaya**. Former **Chairman & Webmaster** of **ENT PENS** (2024–2026) and former **Backend Intern** at **PT Prima Visi Globalindo**.
 
-## Tech Stack
+Open for a **6-month internship (Jan–Jun 2027, East Java)** in Backend / Full-Stack, Unity Game Dev, AI/CV, or IoT/AR.
 
-**Web & App**  
-![PHP](https://img.shields.io/badge/PHP-777BB4?style=flat&logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=flat&logo=laravel&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black)
-![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=flat&logo=vuedotjs&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
-![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat&logo=flutter&logoColor=white)
+---
 
-**Data & AI**  
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat&logo=supabase&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat&logo=opencv&logoColor=white)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=flat&logo=tensorflow&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)
-
-**Game & 3D**  
-![Unity](https://img.shields.io/badge/Unity-000000?style=flat&logo=unity&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-512BD4?style=flat&logo=dotnet&logoColor=white)
-![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=flat&logo=cplusplus&logoColor=white)
-![Blender](https://img.shields.io/badge/Blender-E87D0D?style=flat&logo=blender&logoColor=white)
-
-**IoT & Cloud**  
-![Arduino](https://img.shields.io/badge/Arduino-00878F?style=flat&logo=arduino&logoColor=white)
-![ESP32](https://img.shields.io/badge/ESP32-E7352C?style=flat&logo=espressif&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
-![Google Cloud](https://img.shields.io/badge/Google_Cloud-4285F4?style=flat&logo=googlecloud&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=flat&logo=git&logoColor=white)
-
-## Experience & Active Builds
+## (02) Selected Work & Milestones
 
 | Project / Role | Milestone | Focus |
 | --- | --- | --- |
 | **PT Prima Visi Globalindo** | Backend Intern | Backend engineering & API systems |
-| **ENT PENS** | Chair & Webmaster (2024–2026) | Student organization leadership & web |
+| **ENT PENS** | Chair & Webmaster | Organization leadership & campus web |
 | **WarNet** | STACK 2026 Semifinalist | Civic ticketing & receipt OCR |
 | **MediaPENS & ENT Crews** | PCFEST 2026 · 3rd Place | Campus media & WebAR experience |
 | **Aura-Agent** | Cloud Run & Vertex AI | Multimodal claim verification |
 | **MBG Arcade** | Hardware Controller | Unity game & Arduino serial link |
 | **ParkCore** | 3D Simulator | IoT smart parking digital twin |
 
-<details>
-<summary><strong>More context on my work</strong></summary>
+---
 
-<br />
+## (03) Toolbox
 
-- Focused on connecting **backend engineering**, **interactive 3D / Unity**, and **real-world hardware or AI workflows**.
-- Full project case studies and demos live at [aryabaguspermono.my.id](https://www.aryabaguspermono.my.id/) and [argusknight10.itch.io](https://argusknight10.itch.io/).
+**Web & App**  
+![PHP](https://img.shields.io/badge/PHP-111827?style=flat-square&logo=php&logoColor=2563EB)
+![Laravel](https://img.shields.io/badge/Laravel-111827?style=flat-square&logo=laravel&logoColor=2563EB)
+![Python](https://img.shields.io/badge/Python-111827?style=flat-square&logo=python&logoColor=2563EB)
+![FastAPI](https://img.shields.io/badge/FastAPI-111827?style=flat-square&logo=fastapi&logoColor=2563EB)
+![React](https://img.shields.io/badge/React-111827?style=flat-square&logo=react&logoColor=2563EB)
+![Vue.js](https://img.shields.io/badge/Vue.js-111827?style=flat-square&logo=vuedotjs&logoColor=2563EB)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-111827?style=flat-square&logo=tailwindcss&logoColor=2563EB)
+![Flutter](https://img.shields.io/badge/Flutter-111827?style=flat-square&logo=flutter&logoColor=2563EB)
 
-</details>
+**Data & AI**  
+![MySQL](https://img.shields.io/badge/MySQL-111827?style=flat-square&logo=mysql&logoColor=FACC15)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-111827?style=flat-square&logo=postgresql&logoColor=FACC15)
+![Supabase](https://img.shields.io/badge/Supabase-111827?style=flat-square&logo=supabase&logoColor=FACC15)
+![OpenCV](https://img.shields.io/badge/OpenCV-111827?style=flat-square&logo=opencv&logoColor=FACC15)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-111827?style=flat-square&logo=tensorflow&logoColor=FACC15)
+![PyTorch](https://img.shields.io/badge/PyTorch-111827?style=flat-square&logo=pytorch&logoColor=FACC15)
 
-## Statistics
+**Game & 3D**  
+![Unity](https://img.shields.io/badge/Unity-111827?style=flat-square&logo=unity&logoColor=F4F6F8)
+![C#](https://img.shields.io/badge/C%23-111827?style=flat-square&logo=dotnet&logoColor=F4F6F8)
+![C++](https://img.shields.io/badge/C%2B%2B-111827?style=flat-square&logo=cplusplus&logoColor=F4F6F8)
+![Blender](https://img.shields.io/badge/Blender-111827?style=flat-square&logo=blender&logoColor=F4F6F8)
+
+**IoT & Cloud**  
+![Arduino](https://img.shields.io/badge/Arduino-111827?style=flat-square&logo=arduino&logoColor=EF4444)
+![ESP32](https://img.shields.io/badge/ESP32-111827?style=flat-square&logo=espressif&logoColor=EF4444)
+![Docker](https://img.shields.io/badge/Docker-111827?style=flat-square&logo=docker&logoColor=EF4444)
+![Google Cloud](https://img.shields.io/badge/Google_Cloud-111827?style=flat-square&logo=googlecloud&logoColor=EF4444)
+![Git](https://img.shields.io/badge/Git-111827?style=flat-square&logo=git&logoColor=EF4444)
+
+---
+
+## (04) Telemetry
 
 <p align="center">
-  <img src="./assets/gundam-stats.svg" width="100%" alt="GitHub Statistics and 2026 Contribution Graph" />
+  <img src="./assets/gundam-stats.svg" width="100%" alt="GitHub Telemetry" />
 </p>
 
-## 3D Contribution City
+---
+
+## (05) Contribution City
 
 <p align="center">
   <a href="./viz/stats-3d.html">
@@ -94,6 +92,11 @@
   </a>
 </p>
 
-<p align="center">
-  <sub>Rendered automatically with Three.js · Open <code>viz/stats-3d.html</code> locally or via GitHub Pages for live hover raycast &amp; orbit controls.</sub>
-</p>
+<details>
+<summary><strong>How to explore the 3D viewer interactively</strong></summary>
+
+<br />
+
+GitHub sanitizes scripts inside README files, so full hover raycast, pillar tooltips, and camera orbit run inside [`viz/stats-3d.html`](./viz/stats-3d.html). Open it locally or enable GitHub Pages (`main` / root) for a live interactive link.
+
+</details>

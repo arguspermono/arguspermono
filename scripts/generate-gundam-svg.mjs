@@ -6,7 +6,7 @@ const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
 const generatedAt = new Date();
 const year = generatedAt.getUTCFullYear();
 
-// Flat RX-78 Gundam tokens on flat dark surfaces
+// Unified flat RX-78 Gundam tokens
 const PALETTE = {
   white: "#F4F6F8",
   blue: "#2563EB",
@@ -14,7 +14,7 @@ const PALETTE = {
   yellow: "#FACC15",
   bg: "#0B0F19",
   panel: "#111827",
-  track: "#1E293B",
+  cellEmpty: "#1E293B",
   rule: "#1E293B",
   muted: "#64748B",
   label: "#94A3B8",
@@ -22,7 +22,6 @@ const PALETTE = {
 
 const FONT_STACK = "'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace";
 const ACCENT_CYCLE = [PALETTE.blue, PALETTE.yellow, PALETTE.white, PALETTE.red];
-const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const headers = {
   Accept: "application/vnd.github+json",
@@ -81,21 +80,6 @@ function monthTotals(days) {
   return totals;
 }
 
-function buildSmoothAreaPath(points, baselineY) {
-  if (!points.length) return { line: "", area: "" };
-  let line = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const cx = ((p0.x + p1.x) / 2).toFixed(1);
-    line += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-  }
-  const last = points[points.length - 1];
-  const first = points[0];
-  const area = `${line} L ${last.x.toFixed(1)} ${baselineY.toFixed(1)} L ${first.x.toFixed(1)} ${baselineY.toFixed(1)} Z`;
-  return { line, area };
-}
-
 function buildStats({ user, repos, stars, pullRequests, commits, days, dataSource }) {
   const languages = new Map();
   for (const repo of repos) {
@@ -103,98 +87,83 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   }
   const rankedLanguages = [...languages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   const totalTaggedRepos = Math.max(1, [...languages.values()].reduce((sum, count) => sum + count, 0));
-  const maxLanguageCount = Math.max(1, ...rankedLanguages.map(([, count]) => count));
-
-  const languageRows = rankedLanguages.length
-    ? rankedLanguages.map(([language, count], index) => {
-      const y = 128 + index * 29;
-      const barWidth = Math.max(8, Math.round((count / maxLanguageCount) * 168));
-      const share = Math.round((count / totalTaggedRepos) * 100);
-      return `<text x="504" y="${y}" fill="${PALETTE.white}" font-size="12.5" font-weight="700">${escapeXml(language.slice(0, 12))}</text>
-      <rect x="614" y="${y - 9}" width="168" height="8" rx="2" fill="${PALETTE.track}"/>
-      <rect x="614" y="${y - 9}" width="${barWidth}" height="8" rx="2" fill="${ACCENT_CYCLE[index % ACCENT_CYCLE.length]}"/>
-      <text x="904" y="${y}" text-anchor="end" fill="${PALETTE.label}" font-size="11">${count} repo${count === 1 ? "" : "s"} (${share}%)</text>`;
-    }).join("\n")
-    : `<text x="504" y="128" fill="${PALETTE.label}" font-size="12">No public language data</text>`;
 
   const monthly = monthTotals(days);
-  const maxMonth = Math.max(1, ...monthly);
   const totalYearContributions = monthly.reduce((sum, value) => sum + value, 0);
   const { current: streak, longest: longestStreak, activeDays } = computeStreaks(days);
   const isCalendar = dataSource === "github-contribution-calendar";
 
-  const metrics = [
-    {
-      label: isCalendar ? `${year} COMMITS` : "RECENT COMMITS",
-      value: commits,
-      note: isCalendar ? `${totalYearContributions} total contributions` : "Public push events",
-      color: commits > 0 ? PALETTE.white : PALETTE.label,
-    },
-    {
-      label: "PULL REQUESTS",
-      value: pullRequests,
-      note: "Authored via GitHub",
-      color: PALETTE.blue,
-    },
-    {
-      label: "REPOSITORIES",
-      value: repos.length,
-      note: "Owned public repos",
-      color: PALETTE.white,
-    },
+  // 1) Top flat single-row KPI strip (inspired by GitSkins editorial layout, zero 0-star callouts)
+  const kpis = [
+    { label: "COMMITS", value: commits, color: PALETTE.white },
+    { label: "PULL REQS", value: pullRequests, color: PALETTE.blue },
+    { label: "REPOS", value: repos.length, color: PALETTE.white },
     longestStreak > 1
-      ? { label: "LONGEST STREAK", value: `${longestStreak}d`, note: `${activeDays} active days`, color: PALETTE.yellow }
-      : { label: "LANGUAGES", value: languages.size, note: "Primary repo stacks", color: PALETTE.yellow },
+      ? { label: "BEST STREAK", value: `${longestStreak}D`, color: PALETTE.yellow }
+      : { label: "LANGUAGES", value: languages.size, color: PALETTE.yellow },
   ];
 
-  const metricCards = metrics.map((metric, index) => {
-    const x = 36 + (index % 2) * 218;
-    const y = 76 + Math.floor(index / 2) * 98;
-    return `<g data-metric-box="${x},${y},206,86">
-      <rect x="${x}" y="${y}" width="206" height="86" rx="6" fill="${PALETTE.panel}"/>
-      <rect x="${x}" y="${y}" width="3" height="86" rx="1" fill="${metric.color}"/>
-      <text x="${x + 18}" y="${y + 24}" fill="${PALETTE.label}" font-size="10.5" font-weight="700" letter-spacing="0.6">${escapeXml(metric.label)}</text>
-      <text x="${x + 18}" y="${y + 56}" fill="${metric.color}" font-size="29" font-weight="700">${escapeXml(metric.value)}</text>
-      <text x="${x + 18}" y="${y + 74}" fill="${PALETTE.muted}" font-size="10">${escapeXml(metric.note)}</text>
+  const kpiMarkup = kpis.map((kpi, idx) => {
+    const x = 52 + idx * 224;
+    return `<g>
+      <text x="${x}" y="82" fill="${kpi.color}" font-size="30" font-weight="700">${escapeXml(kpi.value)}</text>
+      <text x="${x}" y="102" fill="${PALETTE.label}" font-size="10.5" font-weight="600" letter-spacing="1">${escapeXml(kpi.label)}</text>
     </g>`;
-  }).join("\n");
-
-  const chartLeft = 72;
-  const chartRight = 900;
-  const chartTop = 332;
-  const chartBottom = 452;
-  const chartH = chartBottom - chartTop;
-  const stepX = (chartRight - chartLeft) / 11;
-
-  const gridLines = [0, 0.25, 0.5, 0.75, 1].map((level) => {
-    const y = chartBottom - level * chartH;
-    const val = Math.round(level * maxMonth);
-    return `<line x1="${chartLeft}" y1="${y.toFixed(1)}" x2="${chartRight}" y2="${y.toFixed(1)}" stroke="${PALETTE.track}" stroke-dasharray="${level === 0 ? "none" : "4 4"}"/>
-    <text x="${chartLeft - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${PALETTE.muted}" font-size="10.5">${val}</text>`;
   }).join("\n    ");
 
-  const points = monthly.map((count, index) => ({
-    x: chartLeft + index * stepX,
-    y: chartBottom - (count / maxMonth) * chartH,
-    count,
-    label: MONTH_LABELS[index],
-  }));
-  const { line, area } = buildSmoothAreaPath(points, chartBottom);
+  // 2) Segmented block-meter language bars (inspired by retro HUD channels, 100% flat RX-78)
+  const segments = 20;
+  const segW = 24;
+  const segGap = 5;
+  const segStartX = 166;
+  const maxLangShare = Math.max(0.01, ...rankedLanguages.map(([, c]) => c / totalTaggedRepos));
 
-  const dots = points.map((pt) => {
-    const isPeak = pt.count > 0 && pt.count >= maxMonth * 0.45;
-    const fill = pt.count === 0 ? PALETTE.track : (isPeak ? PALETTE.red : PALETTE.blue);
-    const labelText = isPeak || pt.count >= 15
-      ? `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 11).toFixed(1)}" text-anchor="middle" fill="${PALETTE.white}" font-size="10.5" font-weight="700">${pt.count}</text>`
-      : "";
-    return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${pt.count === 0 ? 3 : 4.2}" fill="${fill}"/>
-    ${labelText}
-    <text x="${pt.x.toFixed(1)}" y="${chartBottom + 20}" text-anchor="middle" fill="${PALETTE.muted}" font-size="10.5">${pt.label}</text>`;
-  }).join("\n    ");
+  const langMarkup = rankedLanguages.length
+    ? rankedLanguages.map(([language, count], idx) => {
+      const y = 178 + idx * 30;
+      const pct = Math.round((count / totalTaggedRepos) * 100);
+      const filled = Math.max(1, Math.round(((count / totalTaggedRepos) / maxLangShare) * segments));
+      const fillCol = ACCENT_CYCLE[idx % ACCENT_CYCLE.length];
+
+      let blocks = "";
+      for (let s = 0; s < segments; s += 1) {
+        const bx = segStartX + s * (segW + segGap);
+        blocks += `<rect x="${bx}" y="${y - 11}" width="${segW}" height="12" rx="1.5" fill="${s < filled ? fillCol : PALETTE.cellEmpty}"/>`;
+      }
+
+      return `<text x="52" y="${y}" fill="${PALETTE.white}" font-size="12.5" font-weight="700">${escapeXml(language.slice(0, 12))}</text>
+      ${blocks}
+      <text x="908" y="${y}" text-anchor="end" fill="${PALETTE.label}" font-size="11.5">${count} repo${count === 1 ? "" : "s"} · ${pct}%</text>`;
+    }).join("\n    ")
+    : `<text x="52" y="178" fill="${PALETTE.label}" font-size="12">No public language data</text>`;
+
+  // 3) Flat 26-week contribution activity matrix (bottom panel)
+  const sortedDays = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  const lastDays = sortedDays.slice(-182); // 26 weeks x 7 days
+  const maxDayCount = Math.max(1, ...lastDays.map((d) => d.contributionCount));
+  const cellSize = 18;
+  const cellGap = 5;
+  const gridX = 52;
+  const gridY = 392;
+
+  let gridCells = "";
+  lastDays.forEach((day, idx) => {
+    const col = Math.floor(idx / 7);
+    const row = idx % 7;
+    const cx = gridX + col * (cellSize + cellGap);
+    const cy = gridY + row * (cellSize + cellGap);
+    const count = day.contributionCount;
+    let fill = PALETTE.cellEmpty;
+    if (count > 0) {
+      const ratio = count / maxDayCount;
+      fill = ratio >= 0.65 ? PALETTE.red : ratio >= 0.32 ? PALETTE.yellow : PALETTE.blue;
+    }
+    gridCells += `<rect x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" rx="3" fill="${fill}"/>`;
+  });
 
   const scope = [
     isCalendar ? `${year} Contribution Calendar` : "Public Repository Snapshot",
-    ...(streak > 1 ? [`${streak} day streak`] : []),
+    ...(streak > 1 ? [`${streak}d streak`] : []),
   ].join(" · ");
 
   const data = {
@@ -216,43 +185,40 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   };
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="524" viewBox="0 0 960 524" overflow="hidden" role="img" aria-labelledby="title desc">
-  <title id="title">GitHub Statistics for ${escapeXml(user.login)}</title>
-  <desc id="desc">Flat RX-78 GitHub statistics, primary language allocation, and monthly contribution graph.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="588" viewBox="0 0 960 588" overflow="hidden" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Telemetry for ${escapeXml(user.login)}</title>
+  <desc id="desc">Flat RX-78 KPI strip, segmented language block meters, and 26-week activity matrix.</desc>
 
-  <rect x="0" y="0" width="960" height="524" rx="10" fill="${PALETTE.bg}"/>
+  <rect x="0" y="0" width="960" height="588" rx="10" fill="${PALETTE.bg}"/>
   <path d="M10 0H950A10 10 0 0 1 960 10V4H0V10A10 10 0 0 1 10 0Z" fill="${PALETTE.blue}"/>
 
   <g font-family="${FONT_STACK}">
-    <text x="36" y="42" fill="${PALETTE.yellow}" font-size="13.5" font-weight="700" letter-spacing="1.2">STATISTICS</text>
-    <text x="924" y="42" text-anchor="end" fill="${PALETTE.label}" font-size="11.5">${escapeXml(scope)}</text>
-    <line x1="36" y1="56" x2="924" y2="56" stroke="${PALETTE.rule}" stroke-width="1"/>
-  </g>
-
-  <g id="metrics-panel" font-family="${FONT_STACK}">
-    ${metricCards}
-  </g>
-
-  <g id="language-panel" font-family="${FONT_STACK}">
-    <rect x="480" y="76" width="444" height="184" rx="6" fill="${PALETTE.panel}"/>
-    <text x="504" y="102" fill="${PALETTE.yellow}" font-size="11.5" font-weight="700" letter-spacing="0.8">LANGUAGES</text>
-    <text x="904" y="102" text-anchor="end" fill="${PALETTE.muted}" font-size="10">PUBLIC REPOS</text>
-    ${languageRows}
-  </g>
-
-  <g id="contribution-graph" font-family="${FONT_STACK}">
-    <rect x="36" y="276" width="888" height="212" rx="6" fill="${PALETTE.panel}"/>
-    <text x="56" y="304" fill="${PALETTE.yellow}" font-size="11.5" font-weight="700" letter-spacing="0.8">${year} CONTRIBUTION GRAPH</text>
-    <text x="904" y="304" text-anchor="end" fill="${PALETTE.muted}" font-size="10.5">${totalYearContributions} contributions across ${activeDays} active days</text>
-    ${gridLines}
-    <path d="${area}" fill="${PALETTE.red}" fill-opacity="0.10"/>
-    <path d="${line}" fill="none" stroke="${PALETTE.red}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-    ${dots}
+    <rect x="32" y="34" width="896" height="88" rx="6" fill="${PALETTE.panel}"/>
+    ${kpiMarkup}
   </g>
 
   <g font-family="${FONT_STACK}">
-    <text x="36" y="509" fill="${PALETTE.muted}" font-size="10">Source GitHub ${isCalendar ? "GraphQL and REST" : "REST API"}</text>
-    <text x="924" y="509" text-anchor="end" fill="${PALETTE.muted}" font-size="10">${escapeXml(user.login)} · PENS Surabaya</text>
+    <rect x="32" y="138" width="896" height="196" rx="6" fill="${PALETTE.panel}"/>
+    <text x="52" y="156" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1">LANGUAGES</text>
+    <text x="908" y="156" text-anchor="end" fill="${PALETTE.muted}" font-size="10">${escapeXml(scope)}</text>
+    ${langMarkup}
+  </g>
+
+  <g font-family="${FONT_STACK}">
+    <rect x="32" y="350" width="896" height="218" rx="6" fill="${PALETTE.panel}"/>
+    <text x="52" y="376" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1">ACTIVITY · 26 WEEKS</text>
+    ${gridCells}
+
+    <line x1="686" y1="388" x2="686" y2="548" stroke="${PALETTE.rule}" stroke-width="1"/>
+
+    <text x="714" y="410" fill="${PALETTE.label}" font-size="10" letter-spacing="0.8">THIS YEAR</text>
+    <text x="714" y="438" fill="${PALETTE.white}" font-size="24" font-weight="700">${totalYearContributions}</text>
+
+    <text x="714" y="472" fill="${PALETTE.label}" font-size="10" letter-spacing="0.8">ACTIVE DAYS</text>
+    <text x="714" y="500" fill="${PALETTE.blue}" font-size="24" font-weight="700">${activeDays} days</text>
+
+    <text x="714" y="534" fill="${PALETTE.label}" font-size="10" letter-spacing="0.8">LONGEST STREAK</text>
+    <text x="714" y="556" fill="${PALETTE.yellow}" font-size="20" font-weight="700">${longestStreak} days</text>
   </g>
 </svg>
 `;
@@ -369,4 +335,4 @@ const outputDir = path.resolve("assets");
 fs.mkdirSync(outputDir, { recursive: true });
 fs.writeFileSync(path.join(outputDir, "gundam-stats.svg"), svg, "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-data.json"), `${JSON.stringify(data)}\n`, "utf8");
-console.log(`Generated assets/gundam-stats.svg and assets/gundam-data.json (${data.scope}).`);
+console.log(`Generated RX-78 block-meter assets/gundam-stats.svg (${data.scope}).`);
