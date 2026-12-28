@@ -6,21 +6,16 @@ const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
 const generatedAt = new Date();
 const year = generatedAt.getUTCFullYear();
 
-// Unified flat RX-78 Gundam tokens
+// Strict 5-color palette: Black, White, Blue, Red, Yellow (no extra grays, no blue top border)
 const PALETTE = {
-  white: "#F4F6F8",
+  black: "#000000",
+  white: "#FFFFFF",
   blue: "#2563EB",
   red: "#EF4444",
   yellow: "#FACC15",
-  bg: "#0B0F19",
-  panel: "#111827",
-  cellEmpty: "#1E293B",
-  rule: "#1E293B",
-  muted: "#64748B",
-  label: "#94A3B8",
 };
 
-const FONT_STACK = "'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace";
+const FONT_STACK = "'Space Grotesk', ui-sans-serif, system-ui, sans-serif";
 const ACCENT_CYCLE = [PALETTE.blue, PALETTE.yellow, PALETTE.white, PALETTE.red];
 
 const headers = {
@@ -93,7 +88,6 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   const { current: streak, longest: longestStreak, activeDays } = computeStreaks(days);
   const isCalendar = dataSource === "github-contribution-calendar";
 
-  // 1) Top flat single-row KPI strip (inspired by GitSkins editorial layout, zero 0-star callouts)
   const kpis = [
     { label: "COMMITS", value: commits, color: PALETTE.white },
     { label: "PULL REQS", value: pullRequests, color: PALETTE.blue },
@@ -106,12 +100,11 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
   const kpiMarkup = kpis.map((kpi, idx) => {
     const x = 52 + idx * 224;
     return `<g>
-      <text x="${x}" y="82" fill="${kpi.color}" font-size="30" font-weight="700">${escapeXml(kpi.value)}</text>
-      <text x="${x}" y="102" fill="${PALETTE.label}" font-size="10.5" font-weight="600" letter-spacing="1">${escapeXml(kpi.label)}</text>
+      <text x="${x}" y="82" fill="${kpi.color}" font-size="32" font-weight="700">${escapeXml(kpi.value)}</text>
+      <text x="${x}" y="102" fill="${PALETTE.white}" font-size="11" font-weight="500" letter-spacing="0.8">${escapeXml(kpi.label)}</text>
     </g>`;
   }).join("\n    ");
 
-  // 2) Segmented block-meter language bars (inspired by retro HUD channels, 100% flat RX-78)
   const segments = 20;
   const segW = 24;
   const segGap = 5;
@@ -120,7 +113,7 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
 
   const langMarkup = rankedLanguages.length
     ? rankedLanguages.map(([language, count], idx) => {
-      const y = 178 + idx * 30;
+      const y = 186 + idx * 30;
       const pct = Math.round((count / totalTaggedRepos) * 100);
       const filled = Math.max(1, Math.round(((count / totalTaggedRepos) / maxLangShare) * segments));
       const fillCol = ACCENT_CYCLE[idx % ACCENT_CYCLE.length];
@@ -128,23 +121,22 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
       let blocks = "";
       for (let s = 0; s < segments; s += 1) {
         const bx = segStartX + s * (segW + segGap);
-        blocks += `<rect x="${bx}" y="${y - 11}" width="${segW}" height="12" rx="1.5" fill="${s < filled ? fillCol : PALETTE.cellEmpty}"/>`;
+        blocks += `<rect x="${bx}" y="${y - 11}" width="${segW}" height="12" rx="1.5" fill="${s < filled ? fillCol : PALETTE.white}" fill-opacity="${s < filled ? 1 : 0.1}"/>`;
       }
 
-      return `<text x="52" y="${y}" fill="${PALETTE.white}" font-size="12.5" font-weight="700">${escapeXml(language.slice(0, 12))}</text>
+      return `<text x="52" y="${y}" fill="${PALETTE.white}" font-size="13" font-weight="700">${escapeXml(language.slice(0, 12))}</text>
       ${blocks}
-      <text x="908" y="${y}" text-anchor="end" fill="${PALETTE.label}" font-size="11.5">${count} repo${count === 1 ? "" : "s"} · ${pct}%</text>`;
+      <text x="908" y="${y}" text-anchor="end" fill="${PALETTE.white}" font-size="12" font-weight="500">${count} repo${count === 1 ? "" : "s"} (${pct}%)</text>`;
     }).join("\n    ")
-    : `<text x="52" y="178" fill="${PALETTE.label}" font-size="12">No public language data</text>`;
+    : `<text x="52" y="186" fill="${PALETTE.white}" font-size="12">No public language data</text>`;
 
-  // 3) Flat 26-week contribution activity matrix (bottom panel)
   const sortedDays = [...days].sort((a, b) => a.date.localeCompare(b.date));
-  const lastDays = sortedDays.slice(-182); // 26 weeks x 7 days
+  const lastDays = sortedDays.slice(-182);
   const maxDayCount = Math.max(1, ...lastDays.map((d) => d.contributionCount));
   const cellSize = 18;
   const cellGap = 5;
   const gridX = 52;
-  const gridY = 392;
+  const gridY = 400;
 
   let gridCells = "";
   lastDays.forEach((day, idx) => {
@@ -153,18 +145,17 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
     const cx = gridX + col * (cellSize + cellGap);
     const cy = gridY + row * (cellSize + cellGap);
     const count = day.contributionCount;
-    let fill = PALETTE.cellEmpty;
+    let fill = PALETTE.white;
+    let opacity = 0.08;
     if (count > 0) {
       const ratio = count / maxDayCount;
       fill = ratio >= 0.65 ? PALETTE.red : ratio >= 0.32 ? PALETTE.yellow : PALETTE.blue;
+      opacity = 1;
     }
-    gridCells += `<rect x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" rx="3" fill="${fill}"/>`;
+    gridCells += `<rect x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" rx="3" fill="${fill}" fill-opacity="${opacity}"/>`;
   });
 
-  const scope = [
-    isCalendar ? `${year} Contribution Calendar` : "Public Repository Snapshot",
-    ...(streak > 1 ? [`${streak}d streak`] : []),
-  ].join(" · ");
+  const scope = isCalendar ? `${year} Contribution Calendar` : "Public Repository Snapshot";
 
   const data = {
     username: user.login,
@@ -184,41 +175,41 @@ function buildStats({ user, repos, stars, pullRequests, commits, days, dataSourc
     generatedAt: generatedAt.toISOString(),
   };
 
+  // No blue top border bar, strict 5-color palette, Space Grotesk
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="588" viewBox="0 0 960 588" overflow="hidden" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="596" viewBox="0 0 960 596" overflow="hidden" role="img" aria-labelledby="title desc">
   <title id="title">GitHub Telemetry for ${escapeXml(user.login)}</title>
-  <desc id="desc">Flat RX-78 KPI strip, segmented language block meters, and 26-week activity matrix.</desc>
+  <desc id="desc">Flat KPI strip, segmented language block meters, and 26-week activity matrix.</desc>
 
-  <rect x="0" y="0" width="960" height="588" rx="10" fill="${PALETTE.bg}"/>
-  <path d="M10 0H950A10 10 0 0 1 960 10V4H0V10A10 10 0 0 1 10 0Z" fill="${PALETTE.blue}"/>
+  <rect x="0" y="0" width="960" height="596" rx="10" fill="${PALETTE.black}"/>
 
   <g font-family="${FONT_STACK}">
-    <rect x="32" y="34" width="896" height="88" rx="6" fill="${PALETTE.panel}"/>
+    <rect x="32" y="32" width="896" height="90" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
     ${kpiMarkup}
   </g>
 
   <g font-family="${FONT_STACK}">
-    <rect x="32" y="138" width="896" height="196" rx="6" fill="${PALETTE.panel}"/>
-    <text x="52" y="156" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1">LANGUAGES</text>
-    <text x="908" y="156" text-anchor="end" fill="${PALETTE.muted}" font-size="10">${escapeXml(scope)}</text>
+    <rect x="32" y="138" width="896" height="202" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+    <text x="52" y="160" fill="${PALETTE.yellow}" font-size="11" font-weight="700" letter-spacing="1">LANGUAGES</text>
+    <text x="908" y="160" text-anchor="end" fill="${PALETTE.white}" fill-opacity="0.65" font-size="11">${escapeXml(scope)}</text>
     ${langMarkup}
   </g>
 
   <g font-family="${FONT_STACK}">
-    <rect x="32" y="350" width="896" height="218" rx="6" fill="${PALETTE.panel}"/>
-    <text x="52" y="376" fill="${PALETTE.yellow}" font-size="10.5" font-weight="700" letter-spacing="1">ACTIVITY · 26 WEEKS</text>
+    <rect x="32" y="356" width="896" height="218" rx="6" fill="${PALETTE.white}" fill-opacity="0.06"/>
+    <text x="52" y="382" fill="${PALETTE.yellow}" font-size="11" font-weight="700" letter-spacing="1">ACTIVITY 26 WEEKS</text>
     ${gridCells}
 
-    <line x1="686" y1="388" x2="686" y2="548" stroke="${PALETTE.rule}" stroke-width="1"/>
+    <line x1="686" y1="394" x2="686" y2="554" stroke="${PALETTE.white}" stroke-opacity="0.16" stroke-width="1"/>
 
-    <text x="714" y="410" fill="${PALETTE.label}" font-size="10" letter-spacing="0.8">THIS YEAR</text>
-    <text x="714" y="438" fill="${PALETTE.white}" font-size="24" font-weight="700">${totalYearContributions}</text>
+    <text x="714" y="408" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">THIS YEAR</text>
+    <text x="714" y="440" fill="${PALETTE.white}" font-size="25" font-weight="700">${totalYearContributions}</text>
 
-    <text x="714" y="472" fill="${PALETTE.label}" font-size="10" letter-spacing="0.8">ACTIVE DAYS</text>
-    <text x="714" y="500" fill="${PALETTE.blue}" font-size="24" font-weight="700">${activeDays} days</text>
+    <text x="714" y="472" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">ACTIVE DAYS</text>
+    <text x="714" y="504" fill="${PALETTE.blue}" font-size="25" font-weight="700">${activeDays} days</text>
 
-    <text x="714" y="534" fill="${PALETTE.label}" font-size="10" letter-spacing="0.8">LONGEST STREAK</text>
-    <text x="714" y="556" fill="${PALETTE.yellow}" font-size="20" font-weight="700">${longestStreak} days</text>
+    <text x="714" y="534" fill="${PALETTE.white}" fill-opacity="0.7" font-size="10.5" letter-spacing="0.8">LONGEST STREAK</text>
+    <text x="714" y="564" fill="${PALETTE.yellow}" font-size="22" font-weight="700">${longestStreak} days</text>
   </g>
 </svg>
 `;
@@ -335,4 +326,4 @@ const outputDir = path.resolve("assets");
 fs.mkdirSync(outputDir, { recursive: true });
 fs.writeFileSync(path.join(outputDir, "gundam-stats.svg"), svg, "utf8");
 fs.writeFileSync(path.join(outputDir, "gundam-data.json"), `${JSON.stringify(data)}\n`, "utf8");
-console.log(`Generated RX-78 block-meter assets/gundam-stats.svg (${data.scope}).`);
+console.log(`Generated 5-color Space Grotesk assets/gundam-stats.svg (${data.scope}).`);

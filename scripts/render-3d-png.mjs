@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const htmlPath = path.resolve("viz/stats-3d.html");
+const htmlPath = path.resolve("building-stats.html");
 const dataPath = path.resolve("assets/gundam-data.json");
 const outputPath = path.resolve("assets/stats-3d.png");
 const svgPaths = [
@@ -35,7 +35,7 @@ for (const { url, localPath } of moduleSources) {
 
 const moduleScript = '<script type="module">';
 if (!html.includes(moduleScript)) throw new Error(`Could not find the module script in ${htmlPath}`);
-const pageHtml = html.replace(moduleScript, `<script>window.__GUNDAM_DATA__=${data};</script>\n  ${moduleScript}`);
+const pageHtml = html.replace(moduleScript, `<script>window.__GUNDAM_DATA__=${data};window.__SNAPSHOT__=true;</script>\n  ${moduleScript}`);
 let browser;
 
 async function checkSvgLayout(svgPath) {
